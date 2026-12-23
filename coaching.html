@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Javed Sir's Classes - Live Coaching App</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --whatsapp: #25D366;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .hidden { display: none !important; }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.9; }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .login-box { max-width: 400px; margin: 50px auto; }
+    h2, h3 { margin-top: 0; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 4px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    textarea { resize: vertical; min-height: 70px; }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-wa { background: var(--whatsapp); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid #fff; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn { background: #e2e8f0; color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .stat-box .val { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    .stat-box.due .val { color: var(--danger); }
+    .stat-box.paid .val { color: var(--success); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+    .badge-paid { background: #dcfce7; color: #166534; }
+    .badge-due { background: #fee2e2; color: #991b1b; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sync-status {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      color: #334155;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Javed Sir's Classes</h1>
+      <p id="headerSubtitle">Live Coaching Management Portal</p>
+    </div>
+    <button id="logoutBtn" class="btn-outline hidden" onclick="logout()">Logout</button>
+  </header>
+
+  <div class="container">
+    <div id="syncBadge" class="sync-status">Connecting to Firebase...</div>
+
+    <!-- LOGIN SECTION -->
+    <div id="loginSection" class="card login-box">
+      <h2>Login Karein</h2>
+      <p style="font-size:0.85rem; color:var(--muted);">Admin ya Student apna ID aur Password daalein.</p>
+      <label>User ID</label>
+      <input type="text" id="loginId" placeholder="e.g. admin ya STU101" />
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Password daalein" />
+      <p id="loginError" style="color:var(--danger); font-size:0.85rem; display:none;">Galat ID ya Password!</p>
+      <button class="btn-primary" style="width:100%; margin-top:14px;" onclick="handleLogin()">Login</button>
+
+      <div style="margin-top:16px; font-size:0.8rem; color:var(--muted); background:#f8fafc; padding:10px; border-radius:8px;">
+        <strong>Demo Admin:</strong> ID: <code>admin</code> | Pass: <code>123</code><br>
+        <strong>Note:</strong> Pehle Admin se login karke students add karein.
+      </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="adminSection" class="hidden">
+      <div class="grid" style="margin-bottom:16px;">
+        <div class="stat-box">
+          <div>Total Students</div>
+          <div class="val" id="statTotalStudents">0</div>
+        </div>
+        <div class="stat-box paid">
+          <div>Total Fee Collected</div>
+          <div class="val" id="statTotalPaid">₹0</div>
+        </div>
+        <div class="stat-box due">
+          <div>Total Fee Pending</div>
+          <div class="val" id="statTotalDue">₹0</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchAdminTab('studentsTab', this)">Students & Profile</button>
+        <button class="tab-btn" onclick="switchAdminTab('feesTab', this)">Fees Management</button>
+        <button class="tab-btn" onclick="switchAdminTab('attendanceTab', this)">Attendance</button>
+        <button class="tab-btn" onclick="switchAdminTab('homeworkTab', this)">WhatsApp Homework</button>
+      </div>
+
+      <!-- Tab 1: Students -->
+      <div id="studentsTab" class="card">
+        <h3>Naya Student Add Karein</h3>
+        <div class="grid">
+          <div><label>Student Name</label><input id="sName" placeholder="e.g. Amit Kumar"></div>
+          <div><label>Class</label><input id="sClass" placeholder="e.g. Class 10"></div>
+          <div><label>WhatsApp No (10 digit)</label><input id="sPhone" type="tel" placeholder="9876543210"></div>
+          <div><label>Total/Monthly Fee (₹)</label><input id="sTotalFee" type="number" placeholder="1000"></div>
+          <div><label>Login ID</label><input id="sId" placeholder="e.g. STU101"></div>
+          <div><label>Password</label><input id="sPass" placeholder="e.g. 111"></div>
+        </div>
+        <button class="btn-primary" style="margin-top:12px;" onclick="addStudent()">+ Student Add Karein</button>
+
+        <h3 style="margin-top:24px;">All Students List</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID / Pass</th><th>Name & Class</th><th>WhatsApp</th><th>Progress Remark</th><th>Action</th></tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Fees -->
+      <div id="feesTab" class="card hidden">
+        <h3>Fees Calculation & Tracking</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Student</th><th>Total Fee</th><th>Paid</th><th>Due</th><th>Last Paid Date</th><th>Status</th><th>Update</th></tr>
+            </thead>
+            <tbody id="feeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Attendance -->
+      <div id="attendanceTab" class="card hidden">
+        <h3>Daily Attendance Mark Karein (<span id="todayDateLabel"></span>)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Student</th><th>Total Classes</th><th>Present</th><th>Attendance %</th><th>Mark Today</th></tr>
+            </thead>
+            <tbody id="attendanceTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 4: Homework WhatsApp -->
+      <div id="homeworkTab" class="card hidden">
+        <h3>Sabhi Bachchon ko Homework Bhejein (WhatsApp)</h3>
+        <label>Class Filter</label>
+        <select id="hwClassFilter" onchange="renderHomeworkList()">
+          <option value="ALL">All Classes</option>
+        </select>
+        <label>Homework Message Likhein</label>
+        <textarea id="hwMessage" placeholder="Aaj ka homework: Math Exercise 4.2 solve karke laana hai..."></textarea>
+        <button class="btn-primary" style="margin-top:8px;" onclick="saveHomeworkToPortals()">Save Live Homework (Sabhi Student Portal par update hoga)</button>
+        <p style="font-size:0.85rem; color:var(--muted); margin-top:12px;">
+          Neeche <strong>Send WhatsApp</strong> button se har bachche ko direct WhatsApp message bhejein:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Student</th><th>Class</th><th>Phone</th><th>Action</th></tr>
+            </thead>
+            <tbody id="hwTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDENT DASHBOARD -->
+    <div id="studentSection" class="hidden">
+      <div class="card">
+        <h2 id="stuWelcome">Welcome</h2>
+        <p id="stuMeta" style="color:var(--muted); margin-top:-8px;"></p>
+        <div class="grid" style="margin-top:16px;">
+          <div class="stat-box">
+            <div>Total Fee</div>
+            <div class="val" id="stuTotalFee">₹0</div>
+          </div>
+          <div class="stat-box paid">
+            <div>Fee Paid</div>
+            <div class="val" id="stuPaidFee">₹0</div>
+          </div>
+          <div class="stat-box due">
+            <div>Fee Pending (Baaki)</div>
+            <div class="val" id="stuDueFee">₹0</div>
+          </div>
+          <div class="stat-box">
+            <div>Attendance</div>
+            <div class="val" id="stuAttendance">0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Fee Details</h3>
+          <p><strong>Status:</strong> <span id="stuFeeStatus"></span></p>
+          <p><strong>Last Payment Date:</strong> <span id="stuLastDate">-</span></p>
+        </div>
+        <div class="card">
+          <h3>Teacher's Progress Remark</h3>
+          <p id="stuProgress" style="font-size:1rem;">Abhi koi remark nahi hai.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Latest Homework</h3>
+        <p id="stuHomework" style="white-space:pre-line; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid var(--border);"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Compat v10 for simple single-file usage) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // =================================================================
+    // APNA FIREBASE CONFIG YAHAN PASTE KAREIN
+    // =================================================================
+   const firebaseConfig = {
+  apiKey: "AIzaSyAGSNtVRZDOK_8ep1udwL1s-6VbejRrgBY",
+  authDomain: "javed-classes.firebaseapp.com",
+  databaseURL: "https://javed-classes-default-rtdb.firebaseio.com",
+  projectId: "javed-classes",
+  storageBucket: "javed-classes.firebasestorage.app",
+  messagingSenderId: "168808423055",
+  appId: "1:168808423055:web:6d692041d9a1987725dafa",
+  measurementId: "G-7VQ2BXRV7W"
+};
+    const ADMIN_ID = "admin";
+    const ADMIN_PASS = "123";
+
+    let students = [];
+    let latestHomework = "Aaj koi naya homework nahi hai.";
+    let currentUser = null;
+    let db = null;
+    let isFirebaseReady = false;
+
+    const syncBadge = document.getElementById("syncBadge");
+
+    // Initialize Firebase safely
+    try {
+      if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        isFirebaseReady = true;
+
+        // Live listener for Students
+        db.ref("students").on("value", (snapshot) => {
+          const val = snapshot.val();
+          students = val ? Object.values(val) : [];
+          syncBadge.innerText = "● Live Cloud Sync Active (Firebase)";
+          syncBadge.style.background = "#dcfce7";
+          syncBadge.style.color = "#166534";
+          refreshActiveView();
+        }, (err) => {
+          syncBadge.innerText = "Firebase Error: " + err.message;
+          syncBadge.style.background = "#fee2e2";
+          syncBadge.style.color = "#991b1b";
+        });
+
+        // Live listener for Homework
+        db.ref("latestHomework").on("value", (snapshot) => {
+          if (snapshot.val() !== null) {
+            latestHomework = snapshot.val();
+            const hwInput = document.getElementById("hwMessage");
+            if (hwInput && document.activeElement !== hwInput) {
+              hwInput.value = latestHomework;
+            }
+            refreshActiveView();
+          }
+        });
+      } else {
+        // Fallback to localStorage until Firebase config is pasted
+        students = JSON.parse(localStorage.getItem("javed_coaching_students")) || [];
+        latestHomework = localStorage.getItem("javed_coaching_hw") || "Kal sabhi ko worksheet complete karke laana hai.";
+        syncBadge.innerText = "Offline Demo Mode (Live sync ke liye Firebase config paste karein)";
+        syncBadge.style.background = "#fef9c3";
+        syncBadge.style.color = "#854d0e";
+      }
+    } catch (e) {
+      syncBadge.innerText = "Offline Mode (" + e.message + ")";
+    }
+
+    function saveData() {
+      if (isFirebaseReady && db) {
+        db.ref("students").set(students);
+        db.ref("latestHomework").set(latestHomework);
+      } else {
+        localStorage.setItem("javed_coaching_students", JSON.stringify(students));
+        localStorage.setItem("javed_coaching_hw", latestHomework);
+      }
+    }
+
+    function refreshActiveView() {
+      if (!currentUser) return;
+      if (currentUser.role === "admin") {
+        renderAllAdmin();
+      } else if (currentUser.role === "student") {
+        const stu = students.find(s => s.id === currentUser.studentId);
+        if (stu) showStudentDashboard(stu);
+      }
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    function handleLogin() {
+      const id = document.getElementById("loginId").value.trim();
+      const pass = document.getElementById("loginPass").value.trim();
+      const err = document.getElementById("loginError");
+
+      if (id === ADMIN_ID && pass === ADMIN_PASS) {
+        currentUser = { role: "admin" };
+        err.style.display = "none";
+        showAdminDashboard();
+        return;
+      }
+      const stu = students.find(s => s.id.toLowerCase() === id.toLowerCase() && s.pass === pass);
+      if (stu) {
+        currentUser = { role: "student", studentId: stu.id };
+        err.style.display = "none";
+        showStudentDashboard(stu);
+        return;
+      }
+      err.style.display = "block";
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById("loginSection").classList.remove("hidden");
+      document.getElementById("adminSection").classList.add("hidden");
+      document.getElementById("studentSection").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("headerSubtitle").innerText = "Live Coaching Management Portal";
+      document.getElementById("loginId").value = "";
+      document.getElementById("loginPass").value = "";
+    }
+
+    function showAdminDashboard() {
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("studentSection").classList.add("hidden");
+      document.getElementById("adminSection").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      document.getElementById("headerSubtitle").innerText = "Admin Panel (Full Control)";
+      document.getElementById("todayDateLabel").innerText = todayISO();
+      document.getElementById("hwMessage").value = latestHomework;
+      renderAllAdmin();
+    }
+
+    function switchAdminTab(tabId, btn) {
+      ["studentsTab", "feesTab", "attendanceTab", "homeworkTab"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(tabId).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function renderAllAdmin() {
+      renderStats();
+      renderStudents();
+      renderFees();
+      renderAttendance();
+      updateClassFilter();
+      renderHomeworkList();
+    }
+
+    function renderStats() {
+      const totalPaid = students.reduce((sum, s) => sum + Number(s.paidFee || 0), 0);
+      const totalDue = students.reduce((sum, s) => sum + Math.max(0, Number(s.totalFee) - Number(s.paidFee)), 0);
+      document.getElementById("statTotalStudents").innerText = students.length;
+      document.getElementById("statTotalPaid").innerText = "₹" + totalPaid;
+      document.getElementById("statTotalDue").innerText = "₹" + totalDue;
+    }
+
+    function addStudent() {
+      const name = document.getElementById("sName").value.trim();
+      const cls = document.getElementById("sClass").value.trim() || "General";
+      const phone = document.getElementById("sPhone").value.trim();
+      const totalFee = Number(document.getElementById("sTotalFee").value) || 0;
+      const id = document.getElementById("sId").value.trim();
+      const pass = document.getElementById("sPass").value.trim();
+
+      if (!name || !id || !pass) {
+        alert("Please Student Name, Login ID, aur Password zaroor bharein!");
+        return;
+      }
+      if (students.some(s => s.id.toLowerCase() === id.toLowerCase())) {
+        alert("Yeh Login ID pehle se maujood hai!");
+        return;
+      }
+      students.push({
+        id, pass, name, cls, phone, totalFee, paidFee: 0, lastPaidDate: "-",
+        totalDays: 0, presentDays: 0, progress: "New student added."
+      });
+      saveData();
+      ["sName","sClass","sPhone","sTotalFee","sId","sPass"].forEach(k => document.getElementById(k).value = "");
+      renderAllAdmin();
+    }
+
+    function renderStudents() {
+      const tbody = document.getElementById("studentTableBody");
+      tbody.innerHTML = students.map((s, idx) => `
+        <tr>
+          <td><strong>${s.id}</strong><br><span style="color:var(--muted);font-size:0.8rem;">Pass: ${s.pass}</span></td>
+          <td><strong>${s.name}</strong><br><span style="color:var(--muted);font-size:0.8rem;">${s.cls}</span></td>
+          <td>${s.phone || "-"}</td>
+          <td>${s.progress || "-"}</td>
+          <td class="row-actions">
+            <button class="btn-primary btn-sm" onclick="editProgress(${idx})">Edit Progress</button>
+            <button class="btn-danger btn-sm" onclick="deleteStudent(${idx})">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function editProgress(idx) {
+      const newRemark = prompt("Student ka progress remark likhein:", students[idx].progress);
+      if (newRemark !== null) {
+        students[idx].progress = newRemark;
+        saveData();
+        renderStudents();
+      }
+    }
+
+    function deleteStudent(idx) {
+      if (confirm("Kya aap is student ko delete karna chahte hain?")) {
+        students.splice(idx, 1);
+        saveData();
+        renderAllAdmin();
+      }
+    }
+
+    function renderFees() {
+      const tbody = document.getElementById("feeTableBody");
+      tbody.innerHTML = students.map((s, idx) => {
+        const due = Math.max(0, Number(s.totalFee) - Number(s.paidFee));
+        const badge = due === 0
+          ? `<span class="badge badge-paid">Paid</span>`
+          : `<span class="badge badge-due">Due</span>`;
+        return `
+          <tr>
+            <td><strong>${s.name}</strong><br><span style="font-size:0.8rem;color:var(--muted);">${s.cls}</span></td>
+            <td>₹${s.totalFee}</td>
+            <td>₹${s.paidFee}</td>
+            <td style="color:${due>0?'var(--danger)':'var(--success)'};font-weight:700;">₹${due}</td>
+            <td>${s.lastPaidDate || "-"}</td>
+            <td>${badge}</td>
+            <td class="row-actions">
+              <button class="btn-success btn-sm" onclick="recordFeePayment(${idx})">+ Add Payment</button>
+              ${s.phone ? `<button class="btn-wa btn-sm" onclick="sendFeeReminder(${idx})">Fee Reminder</button>` : ""}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function recordFeePayment(idx) {
+      const amt = prompt(`${students[idx].name} ne kitne ₹ jama kiye?`);
+      const num = Number(amt);
+      if (amt !== null && !isNaN(num) && num > 0) {
+        students[idx].paidFee = Number(students[idx].paidFee || 0) + num;
+        students[idx].lastPaidDate = todayISO();
+        saveData();
+        renderAllAdmin();
+      }
+    }
+
+    function sendFeeReminder(idx) {
+      const s = students[idx];
+      const due = Math.max(0, Number(s.totalFee) - Number(s.paidFee));
+      const phone = s.phone.replace(/\D/g, "");
+      const fullPhone = phone.length === 10 ? "91" + phone : phone;
+      const msg = `Namaste ${s.name}, Javed Sir's Classes se fee update:\nTotal Fee: ₹${s.totalFee}\nPaid: ₹${s.paidFee}\nPending (Baaki): ₹${due}\nKripya baaki fees samay par jama karein.`;
+      window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function renderAttendance() {
+      const tbody = document.getElementById("attendanceTableBody");
+      tbody.innerHTML = students.map((s, idx) => {
+        const pct = s.totalDays > 0 ? Math.round((s.presentDays / s.totalDays) * 100) : 0;
+        return `
+          <tr>
+            <td><strong>${s.name}</strong><br><span style="font-size:0.8rem;color:var(--muted);">${s.cls}</span></td>
+            <td>${s.totalDays}</td>
+            <td>${s.presentDays}</td>
+            <td><strong>${pct}%</strong></td>
+            <td class="row-actions">
+              <button class="btn-success btn-sm" onclick="markAttendance(${idx}, true)">Present</button>
+              <button class="btn-danger btn-sm" onclick="markAttendance(${idx}, false)">Absent</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function markAttendance(idx, isPresent) {
+      students[idx].totalDays += 1;
+      if (isPresent) students[idx].presentDays += 1;
+      saveData();
+      renderAttendance();
+    }
+
+    function updateClassFilter() {
+      const select = document.getElementById("hwClassFilter");
+      const currentVal = select.value;
+      const classes = [...new Set(students.map(s => s.cls))];
+      select.innerHTML = `<option value="ALL">All Classes</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (classes.includes(currentVal)) select.value = currentVal;
+    }
+
+    function saveHomeworkToPortals() {
+      latestHomework = document.getElementById("hwMessage").value.trim();
+      saveData();
+      alert("Homework sabhi student portals par live update ho gaya!");
+    }
+
+    function renderHomeworkList() {
+      const filter = document.getElementById("hwClassFilter").value;
+      const list = filter === "ALL" ? students : students.filter(s => s.cls === filter);
+      const tbody = document.getElementById("hwTableBody");
+      tbody.innerHTML = list.map(s => `
+        <tr>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.cls}</td>
+          <td>${s.phone || "-"}</td>
+          <td>
+            ${s.phone
+              ? `<button class="btn-wa btn-sm" onclick="sendHomeworkWA('${s.phone}', '${s.name}')">Send WhatsApp</button>`
+              : `<span style="color:var(--muted);font-size:0.8rem;">No Phone</span>`}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function sendHomeworkWA(phone, name) {
+      const hw = document.getElementById("hwMessage").value.trim();
+      if (!hw) { alert("Pehle homework message likhein!"); return; }
+      const clean = phone.replace(/\D/g, "");
+      const fullPhone = clean.length === 10 ? "91" + clean : clean;
+      const msg = `Namaste ${name},\n*Javed Sir's Classes - Homework:*\n${hw}`;
+      window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function showStudentDashboard(stu) {
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("adminSection").classList.add("hidden");
+      document.getElementById("studentSection").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+      document.getElementById("headerSubtitle").innerText = "Student Portal (Live)";
+
+      const due = Math.max(0, Number(stu.totalFee) - Number(stu.paidFee));
+      const pct = stu.totalDays > 0 ? Math.round((stu.presentDays / stu.totalDays) * 100) : 0;
+
+      document.getElementById("stuWelcome").innerText = `Welcome, ${stu.name}`;
+      document.getElementById("stuMeta").innerText = `ID: ${stu.id} | Class: ${stu.cls}`;
+      document.getElementById("stuTotalFee").innerText = "₹" + stu.totalFee;
+      document.getElementById("stuPaidFee").innerText = "₹" + stu.paidFee;
+      document.getElementById("stuDueFee").innerText = "₹" + due;
+      document.getElementById("stuAttendance").innerText = `${pct}% (${stu.presentDays}/${stu.totalDays})`;
+      document.getElementById("stuFeeStatus").innerHTML = due === 0
+        ? `<span class="badge badge-paid">Full Paid</span>`
+        : `<span class="badge badge-due">Pending ₹${due}</span>`;
+      document.getElementById("stuLastDate").innerText = stu.lastPaidDate || "-";
+      document.getElementById("stuProgress").innerText = stu.progress || "Abhi koi remark nahi hai.";
+      document.getElementById("stuHomework").innerText = latestHomework || "Aaj koi naya homework nahi hai.";
+    }
+  </script>
+</body>
+</html>
