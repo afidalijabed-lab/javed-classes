@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Javed Sir's Classes - Coaching App</title>
+  <title>Coaching App</title>
   <style>
     :root {
       --bg-main: #eef2ff;
@@ -436,66 +436,6 @@
     .badge-indigo { background: rgba(79, 70, 229, 0.16); color: #4f46e5; }
     .badge-amber { background: rgba(245, 158, 11, 0.18); color: #b45309; }
 
-    .video-stage {
-      background: linear-gradient(160deg, #0f172a, #1e1b4b);
-      color: #fff;
-      border-radius: 20px;
-      padding: 13px;
-      margin-bottom: 12px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35);
-    }
-
-    .rec-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; }
-    .rec-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(244, 63, 94, 0.25);
-      color: #fda4af;
-      font-weight: 800;
-    }
-    .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #f43f5e; animation: pulse 1s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-
-    .live-video-box {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #020617;
-      position: relative;
-      border: 1px solid #334155;
-      margin-bottom: 10px;
-    }
-
-    .live-video-box video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
-      background: #020617;
-    }
-
-    .cam-overlay-label {
-      position: absolute;
-      left: 10px;
-      bottom: 8px;
-      background: rgba(0, 0, 0, 0.65);
-      color: #fff;
-      padding: 3px 9px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .controls-bar { display: flex; justify-content: center; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
-    .ctrl-btn { border: none; border-radius: 11px; padding: 8px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: #fff; background: #334155; }
-    .ctrl-btn.danger { background: #e11d48; }
-    .ctrl-btn.active { background: #10b981; }
-    .ctrl-btn.primary { background: #4f46e5; }
-
     .chat-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
     .chat-pill {
       white-space: nowrap;
@@ -539,21 +479,22 @@
       outline: none;
     }
 
+    /* 5-tab Floating Raised Bottom Nav (Live removed) */
     .bottom-nav {
       position: fixed;
       bottom: calc(18px + env(safe-area-inset-bottom, 12px));
       left: 50%;
       transform: translateX(-50%);
-      width: calc(100% - 20px);
-      max-width: 420px;
+      width: calc(100% - 24px);
+      max-width: 416px;
       z-index: 30;
       background: var(--nav-bg);
       backdrop-filter: blur(16px);
       border: 1.5px solid var(--border);
       border-radius: 22px;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      padding: 8px 4px;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 9px 6px;
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
     }
 
@@ -561,18 +502,18 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 800;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
       cursor: pointer;
-      padding: 5px 1px;
+      padding: 5px 2px;
       border-radius: 12px;
     }
 
-    .nav-btn .ico { font-size: 17px; }
+    .nav-btn .ico { font-size: 18px; }
     .nav-btn.active {
       color: #fff;
       background: linear-gradient(135deg, #4f46e5, #ec4899);
@@ -609,7 +550,7 @@
   <div class="app-shell">
     <div class="content-layer">
 
-      <!-- LOGIN VIEW (Clean: no J Classes / Javed Sir's Classes title above) -->
+      <!-- LOGIN VIEW (Clean: no J Classes / Javed Sir's Classes title text at top) -->
       <div id="loginView" class="login-wrap">
         <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
           <button type="button" class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" id="loginThemeBtn">🌙</button>
@@ -626,12 +567,12 @@
 
           <div class="field">
             <label id="loginUserLabel">Admin Username / Phone</label>
-            <input type="text" id="loginUser" placeholder="Enter Login ID" />
+            <input type="text" id="loginUser" placeholder="Enter Login ID" autocomplete="off" />
           </div>
           <div class="field">
             <label>Password</label>
             <div class="pass-wrap">
-              <input type="password" id="loginPass" placeholder="Enter Password" />
+              <input type="password" id="loginPass" placeholder="Enter Password" autocomplete="new-password" />
               <button type="button" class="pass-toggle" id="loginPassToggle" onclick="toggleLoginPass()" title="Show / Hide Password">👁</button>
             </div>
           </div>
@@ -658,45 +599,6 @@
 
         <main id="screenHome" class="screen active"></main>
 
-        <!-- LIVE VIDEO TAB (Camera Auto-Starts on Open, No Start Cam button) -->
-        <main id="screenLive" class="screen">
-          <div class="video-stage">
-            <div class="rec-bar">
-              <div><strong id="liveRoomStatus">📹 Starting Camera...</strong></div>
-              <div id="recIndicator" style="display:none;" class="rec-pill"><span class="rec-dot"></span> REC <span id="recTimer">00:00</span></div>
-            </div>
-
-            <div class="live-video-box">
-              <video id="localVideo" autoplay playsinline webkit-playsinline muted></video>
-              <div class="cam-overlay-label" id="camOverlayLabel">Connecting...</div>
-            </div>
-
-            <div class="controls-bar">
-              <button type="button" class="ctrl-btn active" id="micBtn">🎤 Mic On</button>
-              <button type="button" class="ctrl-btn active" id="camBtn">📷 Cam On</button>
-              <button type="button" class="ctrl-btn" id="recBtn">⏺ Record</button>
-              <button type="button" class="ctrl-btn danger" id="stopCamBtn">⏹ End</button>
-            </div>
-            <p id="camErrorHint" style="display:none; color:#fca5a5; font-size:11.5px; text-align:center; margin-top:9px; line-height:1.4;"></p>
-            <div id="openChromeWrap" style="display:none; text-align:center; margin-top:8px;">
-              <button type="button" class="ctrl-btn active" id="openChromeBtn">Open in Browser for Camera</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="row">
-              <div>
-                <strong style="font-size:13.5px;">Live Class Broadcast</strong>
-                <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;" id="liveBroadcastInfo">Not live yet</div>
-              </div>
-              <button type="button" class="btn-soft" id="liveToggleBtn" onclick="toggleLiveStatus()">Go Live</button>
-            </div>
-            <p style="font-size:11.5px; color:var(--text-muted); margin-top:8px;">
-              Camera starts automatically when you open this tab. Use <strong>Mic</strong>, <strong>Cam</strong>, and <strong>Record</strong> to control your live class.
-            </p>
-          </div>
-        </main>
-
         <main id="screenStudy" class="screen"></main>
 
         <main id="screenChat" class="screen">
@@ -720,7 +622,6 @@
 
         <nav class="bottom-nav">
           <button type="button" class="nav-btn active" data-screen="Home" onclick="switchTab('Home', this)"><span class="ico">🏠</span><span>Home</span></button>
-          <button type="button" class="nav-btn" data-screen="Live" onclick="switchTab('Live', this)"><span class="ico">📹</span><span>Live</span></button>
           <button type="button" class="nav-btn" data-screen="Study" onclick="switchTab('Study', this)"><span class="ico">📚</span><span>Study</span></button>
           <button type="button" class="nav-btn" data-screen="Chat" onclick="switchTab('Chat', this)"><span class="ico">💬</span><span>Chat</span></button>
           <button type="button" class="nav-btn" data-screen="Lectures" onclick="switchTab('Lectures', this)"><span class="ico">🎬</span><span>Videos</span></button>
@@ -754,19 +655,18 @@
     const db = getDatabase(app);
     const dataRef = ref(db, "javedClassesData");
 
-    const LOCAL_KEY = "javed_classes_session_v12";
-    const CACHE_KEY = "javed_classes_cache_v12";
+    const LOCAL_KEY = "javed_classes_session_v13";
+    const CACHE_KEY = "javed_classes_cache_v13";
     const VIDEO_STORE_KEY = "javed_classes_local_videos_v2";
 
     const DEFAULT_CLOUD = {
       students: [],
       lectures: [],
       notices: [
-        { id: "n1", title: "Welcome to Javed Sir's Classes", body: "Check your Class Homework, Results, and Live Classes right here.", date: "Dec 30, 2026" }
+        { id: "n1", title: "Welcome to Javed Sir's Classes", body: "Check your Class Homework, Results, and Updates right here.", date: "Dec 30, 2026" }
       ],
       homework: [],
       results: [],
-      liveRoom: { active: false, host: "Javed Sir", startedAt: "" },
       chats: {
         group: [
           { from: "Javed Sir", text: "Welcome to Javed Sir's Classes! All class updates will appear here.", time: "Now" }
@@ -784,15 +684,6 @@
     let studyClass = "Class 5";
     let studyTab = "homework";
     let visiblePasswords = {};
-
-    let mediaStream = null;
-    let mediaRecorder = null;
-    let recordedChunks = [];
-    let micOn = true;
-    let camOn = true;
-    let recording = false;
-    let recSeconds = 0;
-    let recInterval = null;
 
     function loadLocalPrefs() {
       try {
@@ -819,7 +710,7 @@
       try {
         localStorage.setItem(VIDEO_STORE_KEY, JSON.stringify(localVideoBlobs));
       } catch (e) {
-        console.warn("Video too large for localStorage; keeping in session memory.", e);
+        console.warn("Video too large for localStorage.", e);
       }
     }
 
@@ -839,7 +730,6 @@
           notices: normalizeArray(p.notices),
           homework: normalizeArray(p.homework),
           results: normalizeArray(p.results),
-          liveRoom: p.liveRoom || structuredClone(DEFAULT_CLOUD.liveRoom),
           chats: p.chats && typeof p.chats === "object" ? p.chats : structuredClone(DEFAULT_CLOUD.chats)
         };
       } catch {
@@ -861,7 +751,6 @@
           notices: normalizeArray(val.notices),
           homework: normalizeArray(val.homework),
           results: normalizeArray(val.results),
-          liveRoom: val.liveRoom || { active: false, host: "Javed Sir", startedAt: "" },
           chats: val.chats && typeof val.chats === "object" ? val.chats : structuredClone(DEFAULT_CLOUD.chats)
         };
         localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData));
@@ -871,7 +760,6 @@
           renderChat();
           renderLectures();
           renderRecords();
-          updateLiveRoomUI();
         }
       }
     });
@@ -901,11 +789,16 @@
       }
     };
 
+    // Clears User ID & Password automatically whenever switching between Admin and Student
     window.selectRole = function (role) {
       selectedLoginRole = role;
       document.getElementById("tabAdmin").classList.toggle("active", role === "admin");
       document.getElementById("tabStudent").classList.toggle("active", role === "student");
       document.getElementById("loginUserLabel").textContent = role === "admin" ? "Admin Username / Phone" : "Student Login ID";
+      document.getElementById("loginUser").value = "";
+      document.getElementById("loginPass").value = "";
+      document.getElementById("loginPass").type = "password";
+      document.getElementById("loginPassToggle").textContent = "👁";
       document.getElementById("loginErr").textContent = "";
     };
 
@@ -931,15 +824,16 @@
     };
 
     window.doLogout = function () {
-      stopCamera();
       localPrefs.session = null;
       localPrefs.activeTab = "Home";
       saveLocalPrefs();
       document.getElementById("appView").style.display = "none";
       document.getElementById("loginView").style.display = "flex";
+      document.getElementById("loginUser").value = "";
       document.getElementById("loginPass").value = "";
       document.getElementById("loginPass").type = "password";
       document.getElementById("loginPassToggle").textContent = "👁";
+      document.getElementById("loginErr").textContent = "";
     };
 
     function bootApp() {
@@ -948,16 +842,16 @@
       document.getElementById("appView").style.display = "flex";
       document.getElementById("headerRoleText").textContent =
         localPrefs.session.role === "admin" ? "Admin Portal • Live Sync" : `${localPrefs.session.name} • Live Sync`;
-      document.getElementById("liveToggleBtn").style.display = localPrefs.session.role === "admin" ? "inline-block" : "none";
 
       renderHome();
       renderStudy();
       renderChat();
       renderLectures();
       renderRecords();
-      updateLiveRoomUI();
-      switchTab(localPrefs.activeTab || "Home");
-      if (localPrefs.activeTab === "Live" && !mediaStream) startCamera();
+      const validTab = ["Home", "Study", "Chat", "Lectures", "Records"].includes(localPrefs.activeTab)
+        ? localPrefs.activeTab
+        : "Home";
+      switchTab(validTab);
     }
 
     window.switchTab = function (name, btn) {
@@ -969,10 +863,6 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       else document.querySelector(`.nav-btn[data-screen="${name}"]`)?.classList.add("active");
-
-      if (name === "Live" && !mediaStream) {
-        startCamera();
-      }
     };
 
     window.openRecordsWithFilter = function (filterType) {
@@ -1016,7 +906,7 @@
           <div class="hero-banner">
             <div>
               <h2>Welcome, Javed Sir 👋</h2>
-              <p>Live Video Call, Notices, Homework &amp; Results (Class 5–12).</p>
+              <p>Notices, Homework &amp; Results (Class 5–12), Fees &amp; Attendance.</p>
             </div>
             <div style="font-size:36px;">🎓</div>
           </div>
@@ -1055,8 +945,8 @@
             <button type="button" class="quick-tile" onclick="switchTab('Study')">
               <div class="quick-icon grad-sky">📚</div><span>HW &amp; Results</span>
             </button>
-            <button type="button" class="quick-tile" onclick="switchTab('Live')">
-              <div class="quick-icon grad-rose">📹</div><span>Live Video</span>
+            <button type="button" class="quick-tile" onclick="switchTab('Chat')">
+              <div class="quick-icon grad-rose">💬</div><span>Group Chat</span>
             </button>
             <button type="button" class="quick-tile" onclick="openRecordsWithFilter('absent')">
               <div class="quick-icon grad-emerald">✅</div><span>Attendance</span>
@@ -1092,16 +982,6 @@
               <div class="stat-label">MY FEE STATUS</div>
               <div class="stat-value">${me.feeStatus}</div>
               <div class="stat-sub">₹${me.feeAmount} monthly</div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="row">
-              <div>
-                <div style="font-size:11px; color:var(--text-muted); font-weight:800;">LIVE CLASS STATUS</div>
-                <div style="font-size:14.5px; font-weight:800; margin-top:3px;">${cloudData.liveRoom?.active ? '🔴 Live Now with Javed Sir' : 'Offline right now'}</div>
-              </div>
-              <button type="button" class="btn-primary" style="width:auto; padding:9px 15px;" onclick="switchTab('Live')">Open</button>
             </div>
           </div>
           ${noticeHeader}${noticesHTML}
@@ -1141,203 +1021,11 @@
       saveCloudData(); renderHome();
     };
 
-    function updateLiveRoomUI() {
-      const info = document.getElementById("liveBroadcastInfo");
-      const btn = document.getElementById("liveToggleBtn");
-      const status = document.getElementById("liveRoomStatus");
-      const isLive = !!cloudData.liveRoom?.active;
-      info.textContent = isLive ? `🔴 LIVE since ${cloudData.liveRoom.startedAt || 'now'}` : "Not live yet";
-      if (btn) btn.textContent = isLive ? "Stop Live" : "Go Live";
-      status.textContent = mediaStream
-        ? (isLive ? "🔴 Live & Camera Active" : "📹 Camera Active")
-        : (isLive ? "🔴 Live Broadcast On" : "📹 Ready");
-    }
-
-    window.toggleLiveStatus = function () {
-      if (localPrefs.session.role !== "admin") return;
-      const next = !cloudData.liveRoom?.active;
-      cloudData.liveRoom = {
-        active: next,
-        host: "Javed Sir",
-        startedAt: next ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""
-      };
-      saveCloudData(); updateLiveRoomUI();
-      if (next && !mediaStream) startCamera();
-    };
-
-    async function startCamera() {
-      const hint = document.getElementById("camErrorHint");
-      const chromeWrap = document.getElementById("openChromeWrap");
-      hint.style.display = "none";
-      chromeWrap.style.display = "none";
-
-      const getUserMedia =
-        (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
-          ? (c) => navigator.mediaDevices.getUserMedia(c)
-          : null;
-
-      if (!getUserMedia) {
-        document.getElementById("camOverlayLabel").textContent = "Camera Unavailable";
-        hint.style.display = "block";
-        hint.textContent = "Is WebViewer mein camera supported nahi hai. Neeche button se Google Chrome mein kholein.";
-        chromeWrap.style.display = "block";
-        return;
-      }
-
-      document.getElementById("camOverlayLabel").textContent = "Starting camera...";
-      const vid = document.getElementById("localVideo");
-      let stream = null;
-
-      try {
-        stream = await getUserMedia({ video: { facingMode: "user" }, audio: true });
-      } catch (e1) {
-        try {
-          stream = await getUserMedia({ video: { facingMode: "user" }, audio: false });
-        } catch (e2) {
-          try {
-            stream = await getUserMedia({ video: true, audio: false });
-          } catch (e3) {
-            document.getElementById("camOverlayLabel").textContent = "Camera Off";
-            hint.style.display = "block";
-            hint.textContent = "Camera permission blocked hai. Phone Settings → Apps → is app/Chrome → Permissions mein Camera & Mic Allow karein.";
-            chromeWrap.style.display = "block";
-            return;
-          }
-        }
-      }
-
-      mediaStream = stream;
-      vid.srcObject = stream;
-      vid.setAttribute("playsinline", "true");
-      vid.setAttribute("webkit-playsinline", "true");
-      vid.muted = true;
-
-      try {
-        await vid.play();
-      } catch (playErr) {
-        vid.onloadedmetadata = () => vid.play().catch(() => {});
-      }
-
-      micOn = stream.getAudioTracks().length > 0;
-      camOn = stream.getVideoTracks().length > 0;
-      document.getElementById("camOverlayLabel").textContent = `${localPrefs.session?.name || "You"} (Live)`;
-      document.getElementById("micBtn").textContent = micOn ? "🎤 Mic On" : "🔇 No Mic";
-      document.getElementById("camBtn").textContent = camOn ? "📷 Cam On" : "🚫 Cam Off";
-      updateLiveRoomUI();
-    }
-
-    function stopCamera() {
-      if (recording) toggleRecord();
-      if (mediaStream) {
-        mediaStream.getTracks().forEach(t => t.stop());
-        mediaStream = null;
-      }
-      const vid = document.getElementById("localVideo");
-      if (vid) vid.srcObject = null;
-      const overlay = document.getElementById("camOverlayLabel");
-      if (overlay) overlay.textContent = "Camera Off";
-      updateLiveRoomUI();
-    }
-
-    function toggleMic() {
-      if (!mediaStream) return startCamera();
-      const tracks = mediaStream.getAudioTracks();
-      if (tracks.length === 0) return alert("Microphone available nahi hai.");
-      micOn = !micOn;
-      tracks.forEach(t => t.enabled = micOn);
-      const b = document.getElementById("micBtn");
-      b.textContent = micOn ? "🎤 Mic On" : "🔇 Muted";
-      b.classList.toggle("active", micOn);
-    }
-
-    function toggleCam() {
-      if (!mediaStream) return startCamera();
-      const tracks = mediaStream.getVideoTracks();
-      if (tracks.length === 0) return alert("Camera track available nahi hai.");
-      camOn = !camOn;
-      tracks.forEach(t => t.enabled = camOn);
-      const b = document.getElementById("camBtn");
-      b.textContent = camOn ? "📷 Cam On" : "🚫 Cam Off";
-      b.classList.toggle("active", camOn);
-    }
-
-    function toggleRecord() {
-      const btn = document.getElementById("recBtn");
-      const ind = document.getElementById("recIndicator");
-
-      if (!recording) {
-        if (!mediaStream) {
-          alert("Camera chalu hone ka intezaar karein.");
-          return startCamera();
-        }
-        try {
-          recordedChunks = [];
-          const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")
-            ? "video/webm;codecs=vp8,opus"
-            : "video/webm";
-          mediaRecorder = new MediaRecorder(mediaStream, { mimeType });
-          mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
-          mediaRecorder.onstop = () => {
-            const blob = new Blob(recordedChunks, { type: "video/webm" });
-            const reader = new FileReader();
-            const lecId = "l" + Date.now();
-            const dur = document.getElementById("recTimer").textContent;
-            reader.onloadend = () => {
-              localVideoBlobs[lecId] = reader.result;
-              saveLocalVideos();
-              cloudData.lectures.unshift({
-                id: lecId,
-                title: `Lecture Recording (${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})`,
-                batch: "All Batches",
-                duration: dur,
-                date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" })
-              });
-              saveCloudData(); renderLectures(); renderHome();
-              alert("Video record ho gaya! Videos tab mein play ya download karein.");
-            };
-            reader.readAsDataURL(blob);
-          };
-          mediaRecorder.start();
-          recording = true;
-          recSeconds = 0;
-          btn.textContent = "⏹ Stop & Save";
-          btn.classList.add("danger");
-          ind.style.display = "inline-flex";
-          recInterval = setInterval(() => {
-            recSeconds++;
-            const m = String(Math.floor(recSeconds / 60)).padStart(2, "0");
-            const s = String(recSeconds % 60).padStart(2, "0");
-            document.getElementById("recTimer").textContent = `${m}:${s}`;
-          }, 1000);
-        } catch {
-          alert("Is device browser mein recording supported nahi hai.");
-        }
-      } else {
-        recording = false;
-        clearInterval(recInterval);
-        if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
-        btn.textContent = "⏺ Record";
-        btn.classList.remove("danger");
-        ind.style.display = "none";
-      }
-    }
-
-    document.getElementById("stopCamBtn").addEventListener("click", () => {
-      stopCamera();
-      switchTab("Home");
-    });
-    document.getElementById("micBtn").addEventListener("click", toggleMic);
-    document.getElementById("camBtn").addEventListener("click", toggleCam);
-    document.getElementById("recBtn").addEventListener("click", toggleRecord);
-    document.getElementById("openChromeBtn").addEventListener("click", () => {
-      window.open(window.location.href, "_blank");
-    });
-
     function renderLectures() {
       document.getElementById("lectureCountBadge").textContent = `${cloudData.lectures.length} Videos`;
       const box = document.getElementById("lecturesList");
       if (cloudData.lectures.length === 0) {
-        box.innerHTML = `<div class="empty-state"><div style="font-size:34px;">🎬</div><h3>No Recordings Yet</h3><p>Open Live tab and tap Record to save real video lectures here.</p></div>`;
+        box.innerHTML = `<div class="empty-state"><div style="font-size:34px;">🎬</div><h3>No Videos Yet</h3><p>Saved lecture videos will appear here.</p></div>`;
         return;
       }
       const isAdmin = localPrefs.session?.role === "admin";
@@ -1366,7 +1054,7 @@
       const lec = cloudData.lectures.find(x => x.id === id);
       const src = localVideoBlobs[id];
       if (!src) {
-        alert("This recording was saved on the teacher's device. Play it from the recording device.");
+        alert("This recording was saved on another device.");
         return;
       }
       document.getElementById("modalContent").innerHTML = `
