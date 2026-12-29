@@ -667,6 +667,7 @@
               <button class="ctrl-btn" id="recBtn" onclick="toggleRecord()">⏺ Record</button>
               <button class="ctrl-btn danger" id="stopCamBtn" onclick="stopCamera()" style="display:none;">⏹ End</button>
             </div>
+            <p id="camErrorHint" style="display:none; color:#fca5a5; font-size:11px; text-align:center; margin-top:8px;"></p>
           </div>
 
           <div class="card">
@@ -740,8 +741,8 @@
     const db = getDatabase(app);
     const dataRef = ref(db, "javedClassesData");
 
-    const LOCAL_KEY = "javed_classes_session_v9";
-    const CACHE_KEY = "javed_classes_cache_v9";
+    const LOCAL_KEY = "javed_classes_session_v10";
+    const CACHE_KEY = "javed_classes_cache_v10";
     const VIDEO_STORE_KEY = "javed_classes_local_videos_v2";
 
     const DEFAULT_CLOUD = {
@@ -1108,7 +1109,6 @@
       saveCloudData(); renderHome();
     };
 
-    // FIXED CAMERA & VIDEO RECORDING (with graceful fallback for mobile/WebView)
     function updateLiveRoomUI() {
       const info = document.getElementById("liveBroadcastInfo");
       const btn = document.getElementById("liveToggleBtn");
@@ -1133,9 +1133,14 @@
       if (next && !mediaStream) startCamera();
     };
 
+    // FIXED 3-LEVEL FALLBACK START CAMERA
     window.startCamera = async function () {
+      const hint = document.getElementById("camErrorHint");
+      hint.style.display = "none";
+
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        alert("Camera is not supported in this browser/WebView. Please open in Chrome or allow camera in app settings.");
+        hint.style.display = "block";
+        hint.textContent = "This WebViewer does not support camera access. Open this link in Google Chrome to use Live Cam.";
         return;
       }
 
@@ -1143,26 +1148,32 @@
       let stream = null;
 
       try {
-        // Attempt front camera + audio
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user" },
-          audio: true
-        });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
       } catch (e1) {
         try {
-          // Fallback: video only (in case mic permission is blocked)
-          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
         } catch (e2) {
-          alert("Camera permission denied or busy. Please allow Camera & Mic in Chrome/Phone Settings > Apps.");
-          return;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          } catch (e3) {
+            hint.style.display = "block";
+            hint.textContent = "Camera blocked. Go to Phone Settings → Apps → this app/Chrome → Permissions → Allow Camera & Mic.";
+            return;
+          }
         }
       }
 
       mediaStream = stream;
       vid.srcObject = stream;
       vid.setAttribute("playsinline", "true");
+      vid.setAttribute("webkit-playsinline", "true");
       vid.muted = true;
-      try { await vid.play(); } catch (e) { /* autoplay handled */ }
+
+      try {
+        await vid.play();
+      } catch (playErr) {
+        vid.onloadedmetadata = () => vid.play().catch(() => {});
+      }
 
       micOn = stream.getAudioTracks().length > 0;
       camOn = stream.getVideoTracks().length > 0;
@@ -1323,7 +1334,6 @@
       saveLocalVideos(); saveCloudData(); renderLectures(); renderHome();
     };
 
-    // CLASS 5–12 HOMEWORK & RESULTS (Students ONLY see their own class!)
     window.setStudyClass = function (cls) { studyClass = cls; renderStudy(); };
     window.setStudyTab = function (tab) { studyTab = tab; renderStudy(); };
 
