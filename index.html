@@ -226,9 +226,7 @@
       display: flex;
       align-items: center;
     }
-    .pass-wrap input {
-      padding-right: 44px;
-    }
+    .pass-wrap input { padding-right: 44px; }
     .pass-toggle {
       position: absolute;
       right: 8px;
@@ -611,7 +609,7 @@
   <div class="app-shell">
     <div class="content-layer">
 
-      <!-- LOGIN VIEW (Clean: no J Classes / Javed Sir's Classes title text above) -->
+      <!-- LOGIN VIEW (Clean: no J Classes / Javed Sir's Classes title above) -->
       <div id="loginView" class="login-wrap">
         <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
           <button type="button" class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" id="loginThemeBtn">🌙</button>
@@ -660,24 +658,24 @@
 
         <main id="screenHome" class="screen active"></main>
 
+        <!-- LIVE VIDEO TAB (Camera Auto-Starts on Open, No Start Cam button) -->
         <main id="screenLive" class="screen">
           <div class="video-stage">
             <div class="rec-bar">
-              <div><strong id="liveRoomStatus">📹 Ready to start</strong></div>
+              <div><strong id="liveRoomStatus">📹 Starting Camera...</strong></div>
               <div id="recIndicator" style="display:none;" class="rec-pill"><span class="rec-dot"></span> REC <span id="recTimer">00:00</span></div>
             </div>
 
             <div class="live-video-box">
               <video id="localVideo" autoplay playsinline webkit-playsinline muted></video>
-              <div class="cam-overlay-label" id="camOverlayLabel">Camera Off</div>
+              <div class="cam-overlay-label" id="camOverlayLabel">Connecting...</div>
             </div>
 
             <div class="controls-bar">
-              <button type="button" class="ctrl-btn primary" id="startCamBtn">🎥 Start Cam</button>
               <button type="button" class="ctrl-btn active" id="micBtn">🎤 Mic On</button>
               <button type="button" class="ctrl-btn active" id="camBtn">📷 Cam On</button>
               <button type="button" class="ctrl-btn" id="recBtn">⏺ Record</button>
-              <button type="button" class="ctrl-btn danger" id="stopCamBtn" style="display:none;">⏹ End</button>
+              <button type="button" class="ctrl-btn danger" id="stopCamBtn">⏹ End</button>
             </div>
             <p id="camErrorHint" style="display:none; color:#fca5a5; font-size:11.5px; text-align:center; margin-top:9px; line-height:1.4;"></p>
             <div id="openChromeWrap" style="display:none; text-align:center; margin-top:8px;">
@@ -694,7 +692,7 @@
               <button type="button" class="btn-soft" id="liveToggleBtn" onclick="toggleLiveStatus()">Go Live</button>
             </div>
             <p style="font-size:11.5px; color:var(--text-muted); margin-top:8px;">
-              Tap <strong>Start Cam</strong> then <strong>Record</strong> to save real playable video lectures into the <strong>Videos</strong> tab.
+              Camera starts automatically when you open this tab. Use <strong>Mic</strong>, <strong>Cam</strong>, and <strong>Record</strong> to control your live class.
             </p>
           </div>
         </main>
@@ -756,15 +754,15 @@
     const db = getDatabase(app);
     const dataRef = ref(db, "javedClassesData");
 
-    const LOCAL_KEY = "javed_classes_session_v11";
-    const CACHE_KEY = "javed_classes_cache_v11";
+    const LOCAL_KEY = "javed_classes_session_v12";
+    const CACHE_KEY = "javed_classes_cache_v12";
     const VIDEO_STORE_KEY = "javed_classes_local_videos_v2";
 
     const DEFAULT_CLOUD = {
       students: [],
       lectures: [],
       notices: [
-        { id: "n1", title: "Welcome to Javed Sir's Classes", body: "Check your Class Homework, Results, and Live Classes right here.", date: "Dec 29, 2026" }
+        { id: "n1", title: "Welcome to Javed Sir's Classes", body: "Check your Class Homework, Results, and Live Classes right here.", date: "Dec 30, 2026" }
       ],
       homework: [],
       results: [],
@@ -959,6 +957,7 @@
       renderRecords();
       updateLiveRoomUI();
       switchTab(localPrefs.activeTab || "Home");
+      if (localPrefs.activeTab === "Live" && !mediaStream) startCamera();
     }
 
     window.switchTab = function (name, btn) {
@@ -970,6 +969,10 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       else document.querySelector(`.nav-btn[data-screen="${name}"]`)?.classList.add("active");
+
+      if (name === "Live" && !mediaStream) {
+        startCamera();
+      }
     };
 
     window.openRecordsWithFilter = function (filterType) {
@@ -1147,7 +1150,7 @@
       if (btn) btn.textContent = isLive ? "Stop Live" : "Go Live";
       status.textContent = mediaStream
         ? (isLive ? "🔴 Live & Camera Active" : "📹 Camera Active")
-        : (isLive ? "🔴 Live Broadcast On" : "📹 Ready to start");
+        : (isLive ? "🔴 Live Broadcast On" : "📹 Ready");
     }
 
     window.toggleLiveStatus = function () {
@@ -1162,7 +1165,6 @@
       if (next && !mediaStream) startCamera();
     };
 
-    // DIRECT BOUND CAMERA FUNCTIONS
     async function startCamera() {
       const hint = document.getElementById("camErrorHint");
       const chromeWrap = document.getElementById("openChromeWrap");
@@ -1175,8 +1177,9 @@
           : null;
 
       if (!getUserMedia) {
+        document.getElementById("camOverlayLabel").textContent = "Camera Unavailable";
         hint.style.display = "block";
-        hint.textContent = "Is WebViewer mein camera supported nahi hai. Camera chalane ke liye neeche button se Chrome browser mein kholein.";
+        hint.textContent = "Is WebViewer mein camera supported nahi hai. Neeche button se Google Chrome mein kholein.";
         chromeWrap.style.display = "block";
         return;
       }
@@ -1218,8 +1221,6 @@
       micOn = stream.getAudioTracks().length > 0;
       camOn = stream.getVideoTracks().length > 0;
       document.getElementById("camOverlayLabel").textContent = `${localPrefs.session?.name || "You"} (Live)`;
-      document.getElementById("startCamBtn").style.display = "none";
-      document.getElementById("stopCamBtn").style.display = "inline-block";
       document.getElementById("micBtn").textContent = micOn ? "🎤 Mic On" : "🔇 No Mic";
       document.getElementById("camBtn").textContent = camOn ? "📷 Cam On" : "🚫 Cam Off";
       updateLiveRoomUI();
@@ -1235,15 +1236,11 @@
       if (vid) vid.srcObject = null;
       const overlay = document.getElementById("camOverlayLabel");
       if (overlay) overlay.textContent = "Camera Off";
-      const sBtn = document.getElementById("startCamBtn");
-      const eBtn = document.getElementById("stopCamBtn");
-      if (sBtn) sBtn.style.display = "inline-block";
-      if (eBtn) eBtn.style.display = "none";
       updateLiveRoomUI();
     }
 
     function toggleMic() {
-      if (!mediaStream) return alert("Pehle Start Cam dabayein!");
+      if (!mediaStream) return startCamera();
       const tracks = mediaStream.getAudioTracks();
       if (tracks.length === 0) return alert("Microphone available nahi hai.");
       micOn = !micOn;
@@ -1254,7 +1251,7 @@
     }
 
     function toggleCam() {
-      if (!mediaStream) return alert("Pehle Start Cam dabayein!");
+      if (!mediaStream) return startCamera();
       const tracks = mediaStream.getVideoTracks();
       if (tracks.length === 0) return alert("Camera track available nahi hai.");
       camOn = !camOn;
@@ -1269,7 +1266,10 @@
       const ind = document.getElementById("recIndicator");
 
       if (!recording) {
-        if (!mediaStream) return alert("Recording ke liye pehle Start Cam dabayein.");
+        if (!mediaStream) {
+          alert("Camera chalu hone ka intezaar karein.");
+          return startCamera();
+        }
         try {
           recordedChunks = [];
           const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")
@@ -1322,9 +1322,10 @@
       }
     }
 
-    // Bind camera buttons directly via addEventListener (fixes unresponsive click in mobile WebViewer)
-    document.getElementById("startCamBtn").addEventListener("click", startCamera);
-    document.getElementById("stopCamBtn").addEventListener("click", stopCamera);
+    document.getElementById("stopCamBtn").addEventListener("click", () => {
+      stopCamera();
+      switchTab("Home");
+    });
     document.getElementById("micBtn").addEventListener("click", toggleMic);
     document.getElementById("camBtn").addEventListener("click", toggleCam);
     document.getElementById("recBtn").addEventListener("click", toggleRecord);
@@ -1332,17 +1333,11 @@
       window.open(window.location.href, "_blank");
     });
 
-    window.startCamera = startCamera;
-    window.stopCamera = stopCamera;
-    window.toggleMic = toggleMic;
-    window.toggleCam = toggleCam;
-    window.toggleRecord = toggleRecord;
-
     function renderLectures() {
       document.getElementById("lectureCountBadge").textContent = `${cloudData.lectures.length} Videos`;
       const box = document.getElementById("lecturesList");
       if (cloudData.lectures.length === 0) {
-        box.innerHTML = `<div class="empty-state"><div style="font-size:34px;">🎬</div><h3>No Recordings Yet</h3><p>Go to Live tab → Start Cam → Record to save real video lectures here.</p></div>`;
+        box.innerHTML = `<div class="empty-state"><div style="font-size:34px;">🎬</div><h3>No Recordings Yet</h3><p>Open Live tab and tap Record to save real video lectures here.</p></div>`;
         return;
       }
       const isAdmin = localPrefs.session?.role === "admin";
@@ -1400,10 +1395,8 @@
       const isAdmin = localPrefs.session.role === "admin";
 
       let activeClass = studyClass;
-      let studentMe = null;
-
       if (!isAdmin) {
-        studentMe = cloudData.students.find(s => s.id === localPrefs.session.studentId);
+        const studentMe = cloudData.students.find(s => s.id === localPrefs.session.studentId);
         activeClass = studentMe ? studentMe.className : (localPrefs.session.className || "Class 10");
       }
 
