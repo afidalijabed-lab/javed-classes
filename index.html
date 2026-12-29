@@ -2,39 +2,37 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Javed Sir's Classes - Coaching App</title>
   <style>
     :root {
-      --bg-main: #f3f6ff;
+      --bg-main: #eef2ff;
       --bg-card: #ffffff;
-      --bg-soft: #eef2ff;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
+      --bg-soft: #e0e7ff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
       --primary: #4f46e5;
-      --primary-light: #6366f1;
+      --secondary: #ec4899;
       --accent-green: #10b981;
       --accent-amber: #f59e0b;
       --accent-rose: #f43f5e;
       --accent-sky: #0ea5e9;
-      --nav-bg: rgba(255, 255, 255, 0.94);
-      --watermark-color: rgba(79, 70, 229, 0.055);
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --shadow: 0 10px 26px rgba(79, 70, 229, 0.12);
     }
 
     [data-theme="dark"] {
-      --bg-main: #0b1120;
-      --bg-card: #151e32;
+      --bg-main: #090e1a;
+      --bg-card: #131c31;
       --bg-soft: #1e293b;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --border: #28354d;
+      --border: #2a3a57;
       --primary: #6366f1;
-      --primary-light: #818cf8;
-      --nav-bg: rgba(21, 30, 50, 0.94);
-      --watermark-color: rgba(129, 140, 248, 0.065);
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --secondary: #f472b6;
+      --nav-bg: rgba(19, 28, 49, 0.96);
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
     }
 
     * {
@@ -46,7 +44,7 @@
     }
 
     body {
-      background: #0f172a;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
       display: flex;
       justify-content: center;
       min-height: 100vh;
@@ -65,7 +63,7 @@
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* Repeating diagonal "J Classes" watermark background */
+    /* Repeating diagonal "J Classes" watermark */
     .app-shell::before {
       content: "";
       position: fixed;
@@ -75,12 +73,12 @@
       max-width: 440px;
       pointer-events: none;
       z-index: 0;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'%3E%3Ctext x='15' y='65' transform='rotate(-25 90 60)' fill='%234f46e5' fill-opacity='0.06' font-family='Arial, sans-serif' font-weight='800' font-size='22'%3EJ Classes%3C/text%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'%3E%3Ctext x='15' y='65' transform='rotate(-25 90 60)' fill='%234f46e5' fill-opacity='0.065' font-family='Arial, sans-serif' font-weight='800' font-size='22'%3EJ Classes%3C/text%3E%3C/svg%3E");
       background-repeat: repeat;
     }
 
     [data-theme="dark"] .app-shell::before {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'%3E%3Ctext x='15' y='65' transform='rotate(-25 90 60)' fill='%23818cf8' fill-opacity='0.075' font-family='Arial, sans-serif' font-weight='800' font-size='22'%3EJ Classes%3C/text%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'%3E%3Ctext x='15' y='65' transform='rotate(-25 90 60)' fill='%23818cf8' fill-opacity='0.08' font-family='Arial, sans-serif' font-weight='800' font-size='22'%3EJ Classes%3C/text%3E%3C/svg%3E");
     }
 
     .content-layer {
@@ -112,16 +110,16 @@
     }
 
     .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #4f46e5, #ec4899, #0ea5e9);
       color: #fff;
-      font-weight: 800;
+      font-weight: 900;
       font-size: 16px;
       display: grid;
       place-items: center;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+      box-shadow: 0 6px 14px rgba(236, 72, 153, 0.35);
     }
 
     .brand-title {
@@ -136,6 +134,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
+      font-weight: 600;
     }
 
     .sync-dot {
@@ -144,7 +143,7 @@
       border-radius: 50%;
       background: var(--accent-green);
       display: inline-block;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
     }
 
     .header-actions {
@@ -154,9 +153,9 @@
     }
 
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text-main);
@@ -164,12 +163,13 @@
       place-items: center;
       cursor: pointer;
       font-size: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
-    /* Screens */
+    /* Screens: Extra bottom padding so nothing hides behind floating nav */
     .screen {
       padding: 16px;
-      padding-bottom: 88px;
+      padding-bottom: calc(130px + env(safe-area-inset-bottom, 16px));
       display: none;
     }
 
@@ -179,7 +179,7 @@
 
     /* Login */
     .login-wrap {
-      padding: 28px 20px;
+      padding: 24px 20px;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -189,7 +189,7 @@
     .login-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 24px 20px;
       box-shadow: var(--shadow);
     }
@@ -200,15 +200,19 @@
     }
 
     .login-hero h1 {
-      font-size: 22px;
-      font-weight: 800;
-      margin-top: 8px;
+      font-size: 23px;
+      font-weight: 900;
+      margin-top: 10px;
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .login-hero p {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-muted);
       margin-top: 4px;
+      font-weight: 600;
     }
 
     .role-tabs {
@@ -217,7 +221,7 @@
       gap: 8px;
       background: var(--bg-soft);
       padding: 5px;
-      border-radius: 12px;
+      border-radius: 14px;
       margin-bottom: 16px;
     }
 
@@ -225,17 +229,17 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 9px;
-      border-radius: 9px;
-      font-weight: 700;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 800;
       font-size: 13px;
       cursor: pointer;
     }
 
     .role-tab.active {
-      background: var(--bg-card);
-      color: var(--primary);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
     }
 
     .field {
@@ -254,24 +258,28 @@
       width: 100%;
       padding: 11px 13px;
       border-radius: 12px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       background: var(--bg-main);
       color: var(--text-main);
       font-size: 14px;
       outline: none;
     }
 
+    .field input:focus {
+      border-color: var(--primary);
+    }
+
     .btn-primary {
       width: 100%;
       border: none;
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 12px 16px;
-      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
       color: #fff;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.32);
     }
 
     .btn-soft {
@@ -285,14 +293,25 @@
       cursor: pointer;
     }
 
-    /* Banner & Stats */
+    .btn-danger {
+      border: none;
+      background: rgba(244, 63, 94, 0.14);
+      color: #e11d48;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Banner & Colorful Gradient Stats */
     .hero-banner {
-      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      background: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899);
       color: #fff;
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 18px;
       margin-bottom: 16px;
-      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.25);
+      box-shadow: 0 12px 26px rgba(147, 51, 234, 0.28);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -300,14 +319,15 @@
     }
 
     .hero-banner h2 {
-      font-size: 18px;
-      font-weight: 800;
+      font-size: 19px;
+      font-weight: 900;
     }
 
     .hero-banner p {
       font-size: 12px;
-      opacity: 0.92;
+      opacity: 0.94;
       margin-top: 4px;
+      line-height: 1.4;
     }
 
     .stats-grid {
@@ -318,34 +338,42 @@
     }
 
     .stat-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 14px;
-      box-shadow: var(--shadow);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
     }
 
+    .grad-indigo { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+    .grad-emerald { background: linear-gradient(135deg, #059669, #10b981); }
+    .grad-rose { background: linear-gradient(135deg, #e11d48, #f43f5e); }
+    .grad-sky { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
+    .grad-amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .grad-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+
     .stat-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 700;
+      font-size: 10.5px;
+      opacity: 0.9;
+      font-weight: 800;
+      letter-spacing: 0.3px;
     }
 
     .stat-value {
-      font-size: 20px;
-      font-weight: 800;
-      margin-top: 6px;
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 5px;
     }
 
     .stat-sub {
       font-size: 11px;
-      margin-top: 4px;
+      margin-top: 3px;
+      opacity: 0.92;
       font-weight: 600;
     }
 
     .section-title {
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 900;
       margin: 14px 0 10px;
       display: flex;
       justify-content: space-between;
@@ -362,32 +390,60 @@
     .quick-tile {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 8px;
+      border-radius: 16px;
+      padding: 13px 8px;
       text-align: center;
       cursor: pointer;
       box-shadow: var(--shadow);
+      transition: transform 0.12s ease;
     }
 
-    .quick-tile .emoji {
-      font-size: 22px;
-      display: block;
-      margin-bottom: 6px;
+    .quick-tile:active { transform: scale(0.95); }
+
+    .quick-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      margin: 0 auto 7px;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      color: #fff;
     }
 
     .quick-tile span {
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 11.5px;
+      font-weight: 800;
       color: var(--text-main);
     }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 14px;
       margin-bottom: 12px;
       box-shadow: var(--shadow);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 18px;
+      border: 2px dashed var(--border);
+      border-radius: 18px;
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text-main);
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    .empty-state p {
+      font-size: 12.5px;
+      margin: 6px 0 14px;
     }
 
     .row {
@@ -398,24 +454,24 @@
     }
 
     .badge {
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
-    .badge-green { background: rgba(16, 185, 129, 0.15); color: #059669; }
-    .badge-rose { background: rgba(244, 63, 94, 0.15); color: #e11d48; }
-    .badge-indigo { background: rgba(79, 70, 229, 0.15); color: #4f46e5; }
-    .badge-amber { background: rgba(245, 158, 11, 0.15); color: #d97706; }
+    .badge-green { background: rgba(16, 185, 129, 0.16); color: #059669; }
+    .badge-rose { background: rgba(244, 63, 94, 0.16); color: #e11d48; }
+    .badge-indigo { background: rgba(79, 70, 229, 0.16); color: #4f46e5; }
 
     /* Live Class Video Grid */
     .video-stage {
-      background: #0f172a;
+      background: linear-gradient(160deg, #0f172a, #1e1b4b);
       color: #fff;
-      border-radius: 18px;
-      padding: 12px;
+      border-radius: 20px;
+      padding: 13px;
       margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35);
     }
 
     .rec-bar {
@@ -434,7 +490,7 @@
       border-radius: 999px;
       background: rgba(244, 63, 94, 0.25);
       color: #fda4af;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .rec-dot {
@@ -457,35 +513,35 @@
     }
 
     .tile-cam {
-      background: #1e293b;
+      background: rgba(30, 41, 59, 0.9);
       border: 1px solid #334155;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 16px 8px;
       text-align: center;
     }
 
     .tile-avatar {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       margin: 0 auto 6px;
       display: grid;
       place-items: center;
-      font-weight: 800;
-      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      font-weight: 900;
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
     }
 
     .controls-bar {
       display: flex;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       margin-top: 12px;
       flex-wrap: wrap;
     }
 
     .ctrl-btn {
       border: none;
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 8px 12px;
       font-size: 12px;
       font-weight: 700;
@@ -511,7 +567,7 @@
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text-main);
-      padding: 7px 12px;
+      padding: 8px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -519,15 +575,15 @@
     }
 
     .chat-pill.active {
-      background: var(--primary);
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
       color: #fff;
-      border-color: var(--primary);
+      border-color: transparent;
     }
 
     .messages-box {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 12px;
       height: 290px;
       overflow-y: auto;
@@ -547,7 +603,7 @@
 
     .msg.me {
       align-self: flex-end;
-      background: var(--primary);
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
       color: #fff;
       border-bottom-right-radius: 4px;
     }
@@ -561,7 +617,7 @@
 
     .msg-meta {
       font-size: 10px;
-      opacity: 0.75;
+      opacity: 0.78;
       margin-bottom: 2px;
       font-weight: 700;
     }
@@ -573,26 +629,31 @@
 
     .chat-input-row input {
       flex: 1;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
       background: var(--bg-card);
       color: var(--text-main);
+      outline: none;
     }
 
-    /* Bottom Nav */
+    /* FLOATING RAISED BOTTOM NAV (Stays clearly above Android Back/Home bar) */
     .bottom-nav {
       position: fixed;
-      bottom: 0;
-      width: 100%;
-      max-width: 440px;
-      z-index: 25;
+      bottom: calc(16px + env(safe-area-inset-bottom, 12px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 416px;
+      z-index: 30;
       background: var(--nav-bg);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px 10px;
+      padding: 9px 6px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
     }
 
     .nav-btn {
@@ -600,16 +661,23 @@
       background: transparent;
       color: var(--text-muted);
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
       cursor: pointer;
+      padding: 4px 2px;
+      border-radius: 12px;
     }
 
-    .nav-btn .ico { font-size: 18px; }
-    .nav-btn.active { color: var(--primary); }
+    .nav-btn .ico { font-size: 19px; }
+
+    .nav-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
 
     /* Modal */
     .modal-backdrop {
@@ -618,7 +686,7 @@
       background: rgba(15, 23, 42, 0.65);
       display: none;
       place-items: center;
-      z-index: 50;
+      z-index: 60;
       padding: 16px;
     }
 
@@ -630,8 +698,8 @@
       background: var(--bg-card);
       color: var(--text-main);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
+      border-radius: 22px;
+      padding: 20px;
       box-shadow: var(--shadow);
     }
   </style>
@@ -647,7 +715,7 @@
         </div>
         <div class="login-card">
           <div class="login-hero">
-            <div class="brand-logo" style="margin:0 auto; width:54px; height:54px; font-size:22px;">JC</div>
+            <div class="brand-logo" style="margin:0 auto; width:58px; height:58px; font-size:23px;">JC</div>
             <h1>Javed Sir's Classes</h1>
             <p>Live Classes • Chat • Lectures • Fees</p>
           </div>
@@ -693,7 +761,7 @@
         <main id="screenLive" class="screen">
           <div class="video-stage">
             <div class="rec-bar">
-              <div><strong>🔴 Live Classroom</strong> • <span id="liveCount">2</span> joined</div>
+              <div><strong>🔴 Live Classroom</strong> • <span id="liveCount">1</span> joined</div>
               <div id="recIndicator" style="display:none;" class="rec-pill"><span class="rec-dot"></span> REC <span id="recTimer">00:00</span></div>
             </div>
             <div class="video-grid" id="videoGrid"></div>
@@ -711,7 +779,7 @@
               <button class="btn-soft" onclick="addNextStudentToCall()">+ Add Student</button>
             </div>
             <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">
-              Admin can add any number of students from the roster into the live video class and save the recording directly to the Lectures library.
+              Add any student you've registered into the live video call and record lectures straight to your library.
             </p>
           </div>
         </main>
@@ -722,7 +790,7 @@
           <div class="messages-box" id="messagesBox"></div>
           <div class="chat-input-row">
             <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()" />
-            <button class="btn-primary" style="width:auto; padding:10px 16px;" onclick="sendMessage()">Send</button>
+            <button class="btn-primary" style="width:auto; padding:10px 18px;" onclick="sendMessage()">Send</button>
           </div>
         </main>
 
@@ -735,10 +803,10 @@
           <div id="lecturesList"></div>
         </main>
 
-        <!-- RECORDS TAB (Attendance, Fees & Remarks) -->
+        <!-- RECORDS TAB -->
         <main id="screenRecords" class="screen"></main>
 
-        <!-- BOTTOM NAV -->
+        <!-- FLOATING RAISED BOTTOM NAV -->
         <nav class="bottom-nav">
           <button class="nav-btn active" data-screen="Home" onclick="switchTab('Home', this)"><span class="ico">🏠</span><span>Home</span></button>
           <button class="nav-btn" data-screen="Live" onclick="switchTab('Live', this)"><span class="ico">📹</span><span>Live</span></button>
@@ -756,41 +824,33 @@
   </div>
 
   <script>
-    // Default Seed Data
+    // NO pre-added dummy students — only Admin adds them!
     const DEFAULT_STATE = {
       theme: "light",
       session: null,
-      students: [
-        { id: "s1", name: "Aarav Verma", className: "Class 10", attendance: 92, presentToday: true, feeStatus: "Paid", feeAmount: 1500, remark: "Very consistent in Java & Maths." },
-        { id: "s2", name: "Zoya Khan", className: "Class 10", attendance: 86, presentToday: true, feeStatus: "Due", feeAmount: 1500, remark: "Needs extra practice in loops." },
-        { id: "s3", name: "Rohan Das", className: "Class 9", attendance: 79, presentToday: false, feeStatus: "Due", feeAmount: 1200, remark: "Good grasp of flowcharts." },
-        { id: "s4", name: "Ananya Roy", className: "Class 11", attendance: 95, presentToday: true, feeStatus: "Paid", feeAmount: 1800, remark: "Excellent performance in tests." }
-      ],
-      lectures: [
-        { id: "l1", title: "Java Loops & Nested For Practice", batch: "Class 10", duration: "42:10", date: "Dec 27, 2026" },
-        { id: "l2", title: "Flowcharts & Algorithm Basics", batch: "Class 9", duration: "35:45", date: "Dec 25, 2026" }
-      ],
+      activeTab: "Home",
+      students: [],
+      lectures: [],
       chats: {
         group: [
-          { from: "Javed Sir", text: "Today's live class starts at 6:00 PM sharp. Join from the Live tab!", time: "5:30 PM" },
-          { from: "Aarav Verma", text: "Ok Sir, I'll join on time.", time: "5:34 PM" }
-        ],
-        s1: [{ from: "Javed Sir", text: "Aarav, keep up the great work in Class 10 Java!", time: "Yesterday" }],
-        s2: [{ from: "Javed Sir", text: "Zoya, please revise nested loops before tomorrow's test.", time: "Yesterday" }]
+          { from: "Javed Sir", text: "Welcome to Javed Sir's Classes! All class updates will appear here.", time: "Now" }
+        ]
       }
     };
 
-    const STORAGE_KEY = "javed_classes_app_v2";
+    const STORAGE_KEY = "javed_classes_app_v3_clean";
     let state = loadState();
     let selectedLoginRole = "admin";
     let activeThread = "group";
-    let liveParticipants = ["Javed Sir", "Aarav Verma"];
+    let liveParticipants = ["Javed Sir"];
     let micOn = true, camOn = true, recording = false, recSeconds = 0, recInterval = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_STATE);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_STATE), ...parsed };
       } catch {
         return structuredClone(DEFAULT_STATE);
       }
@@ -819,7 +879,7 @@
       selectedLoginRole = role;
       document.getElementById("tabAdmin").classList.toggle("active", role === "admin");
       document.getElementById("tabStudent").classList.toggle("active", role === "student");
-      document.getElementById("loginUserLabel").textContent = role === "admin" ? "Admin Username / Phone" : "Student Name / Roll ID";
+      document.getElementById("loginUserLabel").textContent = role === "admin" ? "Admin Username / Phone" : "Student Name (Added by Admin)";
       document.getElementById("loginErr").textContent = "";
     }
 
@@ -836,16 +896,26 @@
       if (selectedLoginRole === "admin") {
         state.session = { role: "admin", name: "Javed Sir", studentId: null };
       } else {
-        const found = state.students.find(s => s.name.toLowerCase().includes(user.toLowerCase())) || state.students[0];
+        if (state.students.length === 0) {
+          err.textContent = "No students added yet. Please ask Javed Sir to add your profile first.";
+          return;
+        }
+        const found = state.students.find(s => s.name.toLowerCase() === user.toLowerCase() || s.name.toLowerCase().includes(user.toLowerCase()));
+        if (!found) {
+          err.textContent = "Student not found. Check your name with Javed Sir.";
+          return;
+        }
         state.session = { role: "student", name: found.name, studentId: found.id };
       }
 
+      state.activeTab = "Home";
       saveState();
       bootApp();
     }
 
     function doLogout() {
       state.session = null;
+      state.activeTab = "Home";
       saveState();
       document.getElementById("appView").style.display = "none";
       document.getElementById("loginView").style.display = "flex";
@@ -864,23 +934,27 @@
       renderChat();
       renderLectures();
       renderRecords();
+      switchTab(state.activeTab || "Home");
     }
 
     function switchTab(name, btn) {
+      state.activeTab = name;
+      saveState();
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById("screen" + name).classList.add("active");
+      const target = document.getElementById("screen" + name);
+      if (target) target.classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       else document.querySelector(`.nav-btn[data-screen="${name}"]`)?.classList.add("active");
     }
 
-    // Home Dashboard (Strictly Separated Admin vs Student)
+    // Home Dashboard
     function renderHome() {
       const box = document.getElementById("screenHome");
       if (state.session.role === "admin") {
         const total = state.students.length;
         const presentCount = state.students.filter(s => s.presentToday).length;
-        const attPct = Math.round((presentCount / total) * 100);
+        const attPct = total === 0 ? 0 : Math.round((presentCount / total) * 100);
         const dueStudents = state.students.filter(s => s.feeStatus === "Due");
         const dueAmt = dueStudents.reduce((a, b) => a + b.feeAmount, 0);
 
@@ -888,90 +962,103 @@
           <div class="hero-banner">
             <div>
               <h2>Welcome, Javed Sir 👋</h2>
-              <p>Manage live classes, students, fees & chats from one place.</p>
+              <p>Manage live classes, your students, fees & group chats easily.</p>
             </div>
-            <div style="font-size:34px;">🎓</div>
+            <div style="font-size:36px;">🎓</div>
           </div>
 
           <div class="stats-grid">
-            <div class="stat-card">
+            <div class="stat-card grad-indigo">
               <div class="stat-label">TOTAL STUDENTS</div>
               <div class="stat-value">${total}</div>
-              <div class="stat-sub" style="color:var(--primary);">Active batches</div>
+              <div class="stat-sub">${total === 0 ? 'Add your first student' : 'Active roster'}</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card grad-emerald">
               <div class="stat-label">TODAY'S ATTENDANCE</div>
               <div class="stat-value">${attPct}%</div>
-              <div class="stat-sub" style="color:var(--accent-green);">${presentCount}/${total} present</div>
+              <div class="stat-sub">${presentCount}/${total} present</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card grad-rose">
               <div class="stat-label">FEES PENDING</div>
               <div class="stat-value">₹${dueAmt}</div>
-              <div class="stat-sub" style="color:var(--accent-rose);">${dueStudents.length} students due</div>
+              <div class="stat-sub">${dueStudents.length} students due</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card grad-sky">
               <div class="stat-label">RECORDED LECTURES</div>
               <div class="stat-value">${state.lectures.length}</div>
-              <div class="stat-sub" style="color:var(--accent-sky);">Saved in library</div>
+              <div class="stat-sub">Saved in library</div>
             </div>
           </div>
 
           <div class="section-title">Quick Admin Actions</div>
           <div class="quick-grid">
-            <div class="quick-tile" onclick="switchTab('Live')"><span class="emoji">📹</span><span>Start Live</span></div>
-            <div class="quick-tile" onclick="switchTab('Chat')"><span class="emoji">💬</span><span>Group Chat</span></div>
-            <div class="quick-tile" onclick="switchTab('Records')"><span class="emoji">✅</span><span>Attendance</span></div>
-            <div class="quick-tile" onclick="switchTab('Records')"><span class="emoji">💰</span><span>Fees Due</span></div>
-            <div class="quick-tile" onclick="switchTab('Lectures')"><span class="emoji">🎬</span><span>Lectures</span></div>
-            <div class="quick-tile" onclick="openAddStudentModal()"><span class="emoji">➕</span><span>Add Student</span></div>
+            <div class="quick-tile" onclick="openAddStudentModal()">
+              <div class="quick-icon grad-purple">➕</div><span>Add Student</span>
+            </div>
+            <div class="quick-tile" onclick="switchTab('Live')">
+              <div class="quick-icon grad-rose">📹</div><span>Start Live</span>
+            </div>
+            <div class="quick-tile" onclick="switchTab('Chat')">
+              <div class="quick-icon grad-sky">💬</div><span>Group Chat</span>
+            </div>
+            <div class="quick-tile" onclick="switchTab('Records')">
+              <div class="quick-icon grad-emerald">✅</span><span>Attendance</span>
+            </div>
+            <div class="quick-tile" onclick="switchTab('Records')">
+              <div class="quick-icon grad-amber">💰</span><span>Fees Due</span>
+            </div>
+            <div class="quick-tile" onclick="switchTab('Lectures')">
+              <div class="quick-icon grad-indigo">🎬</span><span>Lectures</span>
+            </div>
           </div>
         `;
       } else {
-        const me = state.students.find(s => s.id === state.session.studentId) || state.students[0];
+        const me = state.students.find(s => s.id === state.session.studentId);
+        if (!me) return;
         box.innerHTML = `
-          <div class="hero-banner" style="background:linear-gradient(135deg,#0ea5e9,#10b981);">
+          <div class="hero-banner" style="background:linear-gradient(135deg,#0284c7,#10b981);">
             <div>
               <h2>Hello, ${me.name} 👋</h2>
               <p>${me.className} • Keep learning with Javed Sir</p>
             </div>
-            <div style="font-size:34px;">📚</div>
+            <div style="font-size:36px;">📚</div>
           </div>
 
           <div class="stats-grid">
-            <div class="stat-card">
+            <div class="stat-card grad-emerald">
               <div class="stat-label">MY ATTENDANCE</div>
               <div class="stat-value">${me.attendance}%</div>
-              <div class="stat-sub" style="color:var(--accent-green);">${me.presentToday ? "Present today" : "Absent today"}</div>
+              <div class="stat-sub">${me.presentToday ? "Present today" : "Absent today"}</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card ${me.feeStatus === 'Paid' ? 'grad-indigo' : 'grad-rose'}">
               <div class="stat-label">MY FEE STATUS</div>
-              <div class="stat-value" style="color:${me.feeStatus === 'Paid' ? 'var(--accent-green)' : 'var(--accent-rose)'};">${me.feeStatus}</div>
+              <div class="stat-value">${me.feeStatus}</div>
               <div class="stat-sub">₹${me.feeAmount} monthly</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card grad-sky">
               <div class="stat-label">RECORDED LECTURES</div>
               <div class="stat-value">${state.lectures.length}</div>
-              <div class="stat-sub" style="color:var(--accent-sky);">Ready to watch</div>
+              <div class="stat-sub">Ready to watch</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card grad-purple">
               <div class="stat-label">CLASS BATCH</div>
               <div class="stat-value" style="font-size:17px;">${me.className}</div>
-              <div class="stat-sub" style="color:var(--primary);">Active Student</div>
+              <div class="stat-sub">Active Student</div>
             </div>
           </div>
 
           <div class="card">
             <div class="row">
               <div>
-                <div style="font-size:12px; color:var(--text-muted); font-weight:700;">LIVE CLASS WITH JAVED SIR</div>
-                <div style="font-size:15px; font-weight:800; margin-top:3px;">Computer Science • 6:00 PM</div>
+                <div style="font-size:11px; color:var(--text-muted); font-weight:800;">LIVE CLASS WITH JAVED SIR</div>
+                <div style="font-size:15px; font-weight:800; margin-top:3px;">Join Classroom</div>
               </div>
-              <button class="btn-primary" style="width:auto; padding:8px 14px;" onclick="switchTab('Live')">Join Now</button>
+              <button class="btn-primary" style="width:auto; padding:9px 16px;" onclick="switchTab('Live')">Join Now</button>
             </div>
           </div>
 
           <div class="card">
-            <div style="font-size:12px; color:var(--text-muted); font-weight:700;">MY LATEST REMARK</div>
+            <div style="font-size:11px; color:var(--text-muted); font-weight:800;">MY LATEST REMARK</div>
             <p style="font-size:13px; margin-top:6px;">"${me.remark}"</p>
           </div>
         `;
@@ -991,8 +1078,12 @@
     }
 
     function addNextStudentToCall() {
+      if (state.students.length === 0) {
+        alert("No students added yet. Please add a student first!");
+        return;
+      }
       const candidate = state.students.find(s => !liveParticipants.includes(s.name));
-      if (!candidate) return alert("All students are already in the live call!");
+      if (!candidate) return alert("All added students are already in the live call!");
       liveParticipants.push(candidate.name);
       renderLiveGrid();
     }
@@ -1057,7 +1148,7 @@
       const items = [{ id: "group", label: "All Students Group" }];
       if (state.session.role === "admin") {
         state.students.forEach(s => items.push({ id: s.id, label: s.name }));
-      } else {
+      } else if (state.session.studentId) {
         items.push({ id: state.session.studentId, label: "Javed Sir (Personal)" });
       }
 
@@ -1067,15 +1158,19 @@
 
       const msgs = state.chats[activeThread] || [];
       const box = document.getElementById("messagesBox");
-      box.innerHTML = msgs.map(m => {
-        const isMe = m.from === state.session.name;
-        return `
-          <div class="msg ${isMe ? 'me' : 'other'}">
-            <div class="msg-meta">${m.from} • ${m.time}</div>
-            <div>${m.text}</div>
-          </div>
-        `;
-      }).join("");
+      if (msgs.length === 0) {
+        box.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12px; margin-top:40px;">No messages yet. Start the conversation!</div>`;
+      } else {
+        box.innerHTML = msgs.map(m => {
+          const isMe = m.from === state.session.name;
+          return `
+            <div class="msg ${isMe ? 'me' : 'other'}">
+              <div class="msg-meta">${m.from} • ${m.time}</div>
+              <div>${m.text}</div>
+            </div>
+          `;
+        }).join("");
+      }
       box.scrollTop = box.scrollHeight;
     }
 
@@ -1097,7 +1192,18 @@
     // Lectures
     function renderLectures() {
       document.getElementById("lectureCountBadge").textContent = `${state.lectures.length} Videos`;
-      document.getElementById("lecturesList").innerHTML = state.lectures.map(l => `
+      const box = document.getElementById("lecturesList");
+      if (state.lectures.length === 0) {
+        box.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:34px;">🎬</div>
+            <h3>No Recordings Yet</h3>
+            <p>Start a live class and tap Record to save lectures here.</p>
+          </div>
+        `;
+        return;
+      }
+      box.innerHTML = state.lectures.map(l => `
         <div class="card">
           <div class="row">
             <div>
@@ -1114,26 +1220,44 @@
     function renderRecords() {
       const el = document.getElementById("screenRecords");
       if (state.session.role === "admin") {
-        el.innerHTML = `<div class="section-title"><span>Student Records (Admin)</span></div>` +
-          state.students.map(s => `
-            <div class="card">
-              <div class="row">
-                <div>
-                  <strong>${s.name}</strong> <span style="font-size:11px; color:var(--text-muted);">(${s.className})</span>
-                  <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">Att: ${s.attendance}% • ₹${s.feeAmount}</div>
-                </div>
-                <span class="badge ${s.feeStatus === 'Paid' ? 'badge-green' : 'badge-rose'}">${s.feeStatus}</span>
-              </div>
-              <div style="font-size:12px; margin:8px 0;">Remark: ${s.remark}</div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn-soft" onclick="toggleAtt('${s.id}')">${s.presentToday ? 'Mark Absent' : 'Mark Present'}</button>
-                <button class="btn-soft" onclick="toggleFee('${s.id}')">${s.feeStatus === 'Paid' ? 'Mark Due' : 'Mark Paid'}</button>
-                <button class="btn-soft" onclick="editRemark('${s.id}')">Edit Remark</button>
-              </div>
+        const header = `
+          <div class="section-title">
+            <span>Student Records (${state.students.length})</span>
+            <button class="btn-primary" style="width:auto; padding:7px 14px; font-size:12px;" onclick="openAddStudentModal()">+ Add Student</button>
+          </div>
+        `;
+        if (state.students.length === 0) {
+          el.innerHTML = header + `
+            <div class="empty-state">
+              <div style="font-size:36px;">🧑‍🎓</div>
+              <h3>No Students Added Yet</h3>
+              <p>Only students you add will appear here for attendance, fees, chat, and live classes.</p>
+              <button class="btn-primary" style="width:auto;" onclick="openAddStudentModal()">+ Add First Student</button>
             </div>
-          `).join("");
+          `;
+          return;
+        }
+        el.innerHTML = header + state.students.map(s => `
+          <div class="card">
+            <div class="row">
+              <div>
+                <strong>${s.name}</strong> <span style="font-size:11px; color:var(--text-muted);">(${s.className})</span>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">Att: ${s.attendance}% • ₹${s.feeAmount}</div>
+              </div>
+              <span class="badge ${s.feeStatus === 'Paid' ? 'badge-green' : 'badge-rose'}">${s.feeStatus}</span>
+            </div>
+            <div style="font-size:12px; margin:8px 0;">Remark: ${s.remark}</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-soft" onclick="toggleAtt('${s.id}')">${s.presentToday ? 'Mark Absent' : 'Mark Present'}</button>
+              <button class="btn-soft" onclick="toggleFee('${s.id}')">${s.feeStatus === 'Paid' ? 'Mark Due' : 'Mark Paid'}</button>
+              <button class="btn-soft" onclick="editRemark('${s.id}')">Edit Remark</button>
+              <button class="btn-danger" onclick="deleteStudent('${s.id}')">Delete</button>
+            </div>
+          </div>
+        `).join("");
       } else {
-        const me = state.students.find(s => s.id === state.session.studentId) || state.students[0];
+        const me = state.students.find(s => s.id === state.session.studentId);
+        if (!me) return;
         el.innerHTML = `
           <div class="section-title"><span>My Academic Record</span></div>
           <div class="card">
@@ -1171,11 +1295,20 @@
       }
     }
 
+    function deleteStudent(id) {
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      if (!confirm(`Remove ${s.name} from your student list?`)) return;
+      state.students = state.students.filter(x => x.id !== id);
+      liveParticipants = liveParticipants.filter(n => n !== s.name);
+      saveState(); renderRecords(); renderHome(); renderChat(); renderLiveGrid();
+    }
+
     function openAddStudentModal() {
       document.getElementById("modalContent").innerHTML = `
         <h3 style="margin-bottom:12px;">Add New Student</h3>
-        <div class="field"><label>Student Name</label><input id="newStName" placeholder="e.g. Kabir Sen" /></div>
-        <div class="field"><label>Class</label><input id="newStClass" placeholder="e.g. Class 10" /></div>
+        <div class="field"><label>Student Name</label><input id="newStName" placeholder="Enter student name" /></div>
+        <div class="field"><label>Class / Batch</label><input id="newStClass" placeholder="e.g. Class 10" /></div>
         <div class="field"><label>Monthly Fee (₹)</label><input id="newStFee" type="number" value="1500" /></div>
         <div class="row">
           <button class="btn-soft" onclick="closeModal()">Cancel</button>
@@ -1189,7 +1322,7 @@
       const name = document.getElementById("newStName").value.trim();
       const className = document.getElementById("newStClass").value.trim() || "Class 10";
       const feeAmount = Number(document.getElementById("newStFee").value) || 1500;
-      if (!name) return;
+      if (!name) return alert("Please enter student name.");
       state.students.push({
         id: "s" + Date.now(),
         name, className, attendance: 100, presentToday: true,
@@ -1202,7 +1335,7 @@
       document.getElementById("modalBackdrop").classList.remove("open");
     }
 
-    // Init
+    // Init: Restores session & exact active tab on refresh
     applyTheme();
     if (state.session) bootApp();
   </script>
