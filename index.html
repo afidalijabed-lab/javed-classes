@@ -88,7 +88,6 @@
       flex-direction: column;
     }
 
-    /* Header */
     .app-header {
       position: sticky;
       top: 0;
@@ -154,7 +153,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
-    /* Screens */
     .screen {
       padding: 16px;
       padding-bottom: calc(135px + env(safe-area-inset-bottom, 16px));
@@ -163,7 +161,6 @@
 
     .screen.active { display: block; }
 
-    /* Login */
     .login-wrap {
       padding: 24px 20px;
       display: flex;
@@ -281,7 +278,6 @@
       cursor: pointer;
     }
 
-    /* Banner & Stats */
     .hero-banner {
       background: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899);
       color: #fff;
@@ -328,7 +324,6 @@
       gap: 8px;
     }
 
-    /* Quick Admin Actions Grid (Fixed button semantics & spacing) */
     .quick-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -429,7 +424,6 @@
     .badge-rose { background: rgba(244, 63, 94, 0.16); color: #e11d48; }
     .badge-indigo { background: rgba(79, 70, 229, 0.16); color: #4f46e5; }
 
-    /* Live Video */
     .video-stage {
       background: linear-gradient(160deg, #0f172a, #1e1b4b);
       color: #fff;
@@ -476,7 +470,6 @@
     .ctrl-btn.danger { background: #e11d48; }
     .ctrl-btn.active { background: #10b981; }
 
-    /* Chat */
     .chat-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
     .chat-pill {
       white-space: nowrap;
@@ -520,7 +513,6 @@
       outline: none;
     }
 
-    /* Floating Raised Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: calc(18px + env(safe-area-inset-bottom, 12px));
@@ -561,7 +553,6 @@
       box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -629,7 +620,7 @@
             <div class="brand-logo">JC</div>
             <div>
               <div class="brand-title">Javed Sir's Classes</div>
-              <div class="brand-sub"><span class="sync-dot"></span> <span id="headerRoleText">Live Sync</span></div>
+              <div class="brand-sub"><span class="sync-dot" id="syncDot"></span> <span id="headerRoleText">Live Sync</span></div>
             </div>
           </div>
           <div class="header-actions">
@@ -701,11 +692,29 @@
     <div class="modal-box" id="modalContent"></div>
   </div>
 
-  <script>
-    const DEFAULT_STATE = {
-      theme: "light",
-      session: null,
-      activeTab: "Home",
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAGSNtVRZDOK_8ep1udwL1s-6VbejRrgBY",
+      authDomain: "javed-classes.firebaseapp.com",
+      databaseURL: "https://javed-classes-default-rtdb.firebaseio.com",
+      projectId: "javed-classes",
+      storageBucket: "javed-classes.firebasestorage.app",
+      messagingSenderId: "168808423055",
+      appId: "1:168808423055:web:6d692041d9a1987725dafa",
+      measurementId: "G-7VQ2BXRV7W"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const dataRef = ref(db, "javedClassesData");
+
+    const LOCAL_KEY = "javed_classes_session_v6";
+    const CACHE_KEY = "javed_classes_cache_v6";
+
+    const DEFAULT_CLOUD = {
       students: [],
       lectures: [],
       chats: {
@@ -715,8 +724,9 @@
       }
     };
 
-    const STORAGE_KEY = "javed_classes_app_v5";
-    let state = loadState();
+    let localPrefs = loadLocalPrefs();
+    let cloudData = loadCachedCloud();
+
     let selectedLoginRole = "admin";
     let activeThread = "group";
     let recordFilter = "all";
@@ -724,43 +734,83 @@
     let micOn = true, camOn = true, recording = false, recSeconds = 0, recInterval = null;
     let visiblePasswords = {};
 
-    function loadState() {
+    function loadLocalPrefs() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return { ...structuredClone(DEFAULT_STATE), ...parsed };
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (!raw) return { theme: "light", session: null, activeTab: "Home" };
+        return { theme: "light", session: null, activeTab: "Home", ...JSON.parse(raw) };
       } catch {
-        return structuredClone(DEFAULT_STATE);
+        return { theme: "light", session: null, activeTab: "Home" };
       }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function saveLocalPrefs() {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(localPrefs));
     }
 
+    function loadCachedCloud() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return structuredClone(DEFAULT_CLOUD);
+        const parsed = JSON.parse(raw);
+        return {
+          students: Array.isArray(parsed.students) ? parsed.students : [],
+          lectures: Array.isArray(parsed.lectures) ? parsed.lectures : [],
+          chats: parsed.chats && typeof parsed.chats === "object" ? parsed.chats : structuredClone(DEFAULT_CLOUD.chats)
+        };
+      } catch {
+        return structuredClone(DEFAULT_CLOUD);
+      }
+    }
+
+    function saveCloudData() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData));
+      set(dataRef, cloudData).catch((err) => {
+        console.error("Firebase write error:", err);
+      });
+    }
+
+    // Real-Time Sync Listener from Firebase
+    onValue(dataRef, (snapshot) => {
+      const val = snapshot.val();
+      if (val) {
+        cloudData = {
+          students: Array.isArray(val.students) ? val.students : (val.students ? Object.values(val.students) : []),
+          lectures: Array.isArray(val.lectures) ? val.lectures : (val.lectures ? Object.values(val.lectures) : []),
+          chats: val.chats && typeof val.chats === "object" ? val.chats : structuredClone(DEFAULT_CLOUD.chats)
+        };
+        localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData));
+        if (localPrefs.session) {
+          renderHome();
+          renderChat();
+          renderLectures();
+          renderRecords();
+        }
+      }
+    });
+
     function applyTheme() {
-      document.documentElement.setAttribute("data-theme", state.theme);
-      const icon = state.theme === "dark" ? "☀️" : "🌙";
+      document.documentElement.setAttribute("data-theme", localPrefs.theme);
+      const icon = localPrefs.theme === "dark" ? "☀️" : "🌙";
       document.getElementById("themeBtn").textContent = icon;
       document.getElementById("loginThemeBtn").textContent = icon;
     }
 
-    function toggleTheme() {
-      state.theme = state.theme === "dark" ? "light" : "dark";
+    window.toggleTheme = function () {
+      localPrefs.theme = localPrefs.theme === "dark" ? "light" : "dark";
       applyTheme();
-      saveState();
-    }
+      saveLocalPrefs();
+    };
 
-    function selectRole(role) {
+    window.selectRole = function (role) {
       selectedLoginRole = role;
       document.getElementById("tabAdmin").classList.toggle("active", role === "admin");
       document.getElementById("tabStudent").classList.toggle("active", role === "student");
       document.getElementById("loginUserLabel").textContent = role === "admin" ? "Admin Username / Phone" : "Student Login ID";
       document.getElementById("loginErr").textContent = "";
-    }
+    };
 
-    function doLogin() {
+    window.doLogin = function () {
       const user = document.getElementById("loginUser").value.trim();
       const pass = document.getElementById("loginPass").value.trim();
       const err = document.getElementById("loginErr");
@@ -771,77 +821,79 @@
       }
 
       if (selectedLoginRole === "admin") {
-        state.session = { role: "admin", name: "Javed Sir", studentId: null };
+        localPrefs.session = { role: "admin", name: "Javed Sir", studentId: null };
       } else {
-        if (state.students.length === 0) {
+        if (cloudData.students.length === 0) {
           err.textContent = "No students added yet. Ask Javed Sir to create your ID & Password.";
           return;
         }
-        const found = state.students.find(
+        const found = cloudData.students.find(
           s => (s.loginId || "").toLowerCase() === user.toLowerCase() && (s.password || "") === pass
         );
         if (!found) {
           err.textContent = "Invalid Student Login ID or Password.";
           return;
         }
-        state.session = { role: "student", name: found.name, studentId: found.id };
+        localPrefs.session = { role: "student", name: found.name, studentId: found.id };
       }
 
-      state.activeTab = "Home";
-      saveState();
+      localPrefs.activeTab = "Home";
+      saveLocalPrefs();
       bootApp();
-    }
+    };
 
-    function doLogout() {
-      state.session = null;
-      state.activeTab = "Home";
-      saveState();
+    window.doLogout = function () {
+      localPrefs.session = null;
+      localPrefs.activeTab = "Home";
+      saveLocalPrefs();
       document.getElementById("appView").style.display = "none";
       document.getElementById("loginView").style.display = "flex";
       document.getElementById("loginPass").value = "";
-    }
+    };
 
     function bootApp() {
-      if (!state.session) return;
+      if (!localPrefs.session) return;
       document.getElementById("loginView").style.display = "none";
       document.getElementById("appView").style.display = "flex";
       document.getElementById("headerRoleText").textContent =
-        state.session.role === "admin" ? "Admin Portal • Live Sync" : `${state.session.name} • Live Sync`;
-      document.getElementById("addStudentPanel").style.display = state.session.role === "admin" ? "block" : "none";
+        localPrefs.session.role === "admin" ? "Admin Portal • Live Sync" : `${localPrefs.session.name} • Live Sync`;
+      document.getElementById("addStudentPanel").style.display = localPrefs.session.role === "admin" ? "block" : "none";
 
       renderHome();
       renderLiveGrid();
       renderChat();
       renderLectures();
       renderRecords();
-      switchTab(state.activeTab || "Home");
+      switchTab(localPrefs.activeTab || "Home");
     }
 
-    function switchTab(name, btn) {
-      state.activeTab = name;
-      saveState();
+    window.switchTab = function (name, btn) {
+      localPrefs.activeTab = name;
+      saveLocalPrefs();
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       const target = document.getElementById("screen" + name);
       if (target) target.classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       else document.querySelector(`.nav-btn[data-screen="${name}"]`)?.classList.add("active");
-    }
+    };
 
-    function openRecordsWithFilter(filterType) {
+    window.openRecordsWithFilter = function (filterType) {
       recordFilter = filterType || "all";
       switchTab("Records");
       renderRecords();
-    }
+    };
 
     function renderHome() {
       const box = document.getElementById("screenHome");
-      if (state.session.role === "admin") {
-        const total = state.students.length;
-        const presentCount = state.students.filter(s => s.presentToday).length;
+      if (!localPrefs.session) return;
+
+      if (localPrefs.session.role === "admin") {
+        const total = cloudData.students.length;
+        const presentCount = cloudData.students.filter(s => s.presentToday).length;
         const attPct = total === 0 ? 0 : Math.round((presentCount / total) * 100);
-        const dueStudents = state.students.filter(s => s.feeStatus === "Due");
-        const dueAmt = dueStudents.reduce((a, b) => a + b.feeAmount, 0);
+        const dueStudents = cloudData.students.filter(s => s.feeStatus === "Due");
+        const dueAmt = dueStudents.reduce((a, b) => a + (Number(b.feeAmount) || 0), 0);
 
         box.innerHTML = `
           <div class="hero-banner">
@@ -870,7 +922,7 @@
             </div>
             <div class="stat-card grad-sky">
               <div class="stat-label">RECORDED LECTURES</div>
-              <div class="stat-value">${state.lectures.length}</div>
+              <div class="stat-value">${cloudData.lectures.length}</div>
               <div class="stat-sub">Saved in library</div>
             </div>
           </div>
@@ -898,8 +950,11 @@
           </div>
         `;
       } else {
-        const me = state.students.find(s => s.id === state.session.studentId);
-        if (!me) return;
+        const me = cloudData.students.find(s => s.id === localPrefs.session.studentId);
+        if (!me) {
+          box.innerHTML = `<div class="empty-state"><h3>Profile Updated</h3><p>Please sign out and sign in again.</p></div>`;
+          return;
+        }
         box.innerHTML = `
           <div class="hero-banner" style="background:linear-gradient(135deg,#0284c7,#10b981);">
             <div>
@@ -922,7 +977,7 @@
             </div>
             <div class="stat-card grad-sky">
               <div class="stat-label">RECORDED LECTURES</div>
-              <div class="stat-value">${state.lectures.length}</div>
+              <div class="stat-value">${cloudData.lectures.length}</div>
               <div class="stat-sub">Ready to watch</div>
             </div>
             <div class="stat-card grad-purple">
@@ -961,31 +1016,33 @@
       `).join("");
     }
 
-    function addNextStudentToCall() {
-      if (state.students.length === 0) return alert("No students added yet. Please add a student first!");
-      const candidate = state.students.find(s => !liveParticipants.includes(s.name));
+    window.addNextStudentToCall = function () {
+      if (cloudData.students.length === 0) return alert("No students added yet. Please add a student first!");
+      const candidate = cloudData.students.find(s => !liveParticipants.includes(s.name));
       if (!candidate) return alert("All added students are already in the live call!");
       liveParticipants.push(candidate.name);
       renderLiveGrid();
-    }
+    };
 
-    function toggleMic() {
+    window.toggleMic = function () {
       micOn = !micOn;
       const b = document.getElementById("micBtn");
       b.textContent = micOn ? "🎤 Mic On" : "🔇 Muted";
       b.classList.toggle("active", micOn);
-    }
+    };
 
-    function toggleCam() {
+    window.toggleCam = function () {
       camOn = !camOn;
       const b = document.getElementById("camBtn");
       b.textContent = camOn ? "📷 Cam On" : "🚫 Cam Off";
       b.classList.toggle("active", camOn);
-    }
+    };
 
-    function raiseHand() { alert(`${state.session.name} raised their hand ✋`); }
+    window.raiseHand = function () {
+      alert(`${localPrefs.session.name} raised their hand ✋`);
+    };
 
-    function toggleRecord() {
+    window.toggleRecord = function () {
       const btn = document.getElementById("recBtn");
       const ind = document.getElementById("recIndicator");
       if (!recording) {
@@ -1007,39 +1064,46 @@
         btn.classList.remove("danger");
         ind.style.display = "none";
         const dur = document.getElementById("recTimer").textContent;
-        state.lectures.unshift({
+        cloudData.lectures.unshift({
           id: "l" + Date.now(),
           title: `Live Class Recording (${new Date().toLocaleDateString()})`,
           batch: "All Batches",
           duration: dur,
           date: "Just now"
         });
-        saveState();
+        saveCloudData();
         renderLectures();
         renderHome();
-        alert("Recording saved to Lectures library!");
+        alert("Recording saved to Firebase & Lectures library!");
       }
-    }
+    };
+
+    window.setActiveThread = function (threadId) {
+      activeThread = threadId;
+      renderChat();
+    };
 
     function renderChat() {
+      if (!localPrefs.session) return;
       const threadsEl = document.getElementById("chatThreads");
       const items = [{ id: "group", label: "All Students Group" }];
-      if (state.session.role === "admin") {
-        state.students.forEach(s => items.push({ id: s.id, label: s.name }));
-      } else if (state.session.studentId) {
-        items.push({ id: state.session.studentId, label: "Javed Sir (Personal)" });
+      if (localPrefs.session.role === "admin") {
+        cloudData.students.forEach(s => items.push({ id: s.id, label: s.name }));
+      } else if (localPrefs.session.studentId) {
+        items.push({ id: localPrefs.session.studentId, label: "Javed Sir (Personal)" });
       }
 
       threadsEl.innerHTML = items.map(t => `
-        <button class="chat-pill ${activeThread === t.id ? 'active' : ''}" onclick="activeThread='${t.id}'; renderChat();">${t.label}</button>
+        <button class="chat-pill ${activeThread === t.id ? 'active' : ''}" onclick="setActiveThread('${t.id}')">${t.label}</button>
       `).join("");
 
-      const msgs = state.chats[activeThread] || [];
+      const rawMsgs = cloudData.chats[activeThread];
+      const msgs = Array.isArray(rawMsgs) ? rawMsgs : (rawMsgs ? Object.values(rawMsgs) : []);
       const box = document.getElementById("messagesBox");
       box.innerHTML = msgs.length === 0
         ? `<div style="text-align:center; color:var(--text-muted); font-size:12px; margin-top:40px;">No messages yet. Start the conversation!</div>`
         : msgs.map(m => `
-            <div class="msg ${m.from === state.session.name ? 'me' : 'other'}">
+            <div class="msg ${m.from === localPrefs.session.name ? 'me' : 'other'}">
               <div class="msg-meta">${m.from} • ${m.time}</div>
               <div>${m.text}</div>
             </div>
@@ -1047,25 +1111,27 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function sendMessage() {
+    window.sendMessage = function () {
       const inp = document.getElementById("chatInput");
       const txt = inp.value.trim();
       if (!txt) return;
-      if (!state.chats[activeThread]) state.chats[activeThread] = [];
-      state.chats[activeThread].push({
-        from: state.session.name,
+      if (!Array.isArray(cloudData.chats[activeThread])) {
+        cloudData.chats[activeThread] = cloudData.chats[activeThread] ? Object.values(cloudData.chats[activeThread]) : [];
+      }
+      cloudData.chats[activeThread].push({
+        from: localPrefs.session.name,
         text: txt,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
       inp.value = "";
-      saveState();
+      saveCloudData();
       renderChat();
-    }
+    };
 
     function renderLectures() {
-      document.getElementById("lectureCountBadge").textContent = `${state.lectures.length} Videos`;
+      document.getElementById("lectureCountBadge").textContent = `${cloudData.lectures.length} Videos`;
       const box = document.getElementById("lecturesList");
-      if (state.lectures.length === 0) {
+      if (cloudData.lectures.length === 0) {
         box.innerHTML = `
           <div class="empty-state">
             <div style="font-size:34px;">🎬</div>
@@ -1075,7 +1141,7 @@
         `;
         return;
       }
-      box.innerHTML = state.lectures.map(l => `
+      box.innerHTML = cloudData.lectures.map(l => `
         <div class="card">
           <div class="row">
             <div>
@@ -1088,25 +1154,27 @@
       `).join("");
     }
 
-    function toggleShowPass(id) {
+    window.toggleShowPass = function (id) {
       visiblePasswords[id] = !visiblePasswords[id];
       renderRecords();
-    }
+    };
 
     function renderRecords() {
       const el = document.getElementById("screenRecords");
-      if (state.session.role === "admin") {
+      if (!localPrefs.session) return;
+
+      if (localPrefs.session.role === "admin") {
         const listToShow = recordFilter === "due"
-          ? state.students.filter(s => s.feeStatus === "Due")
+          ? cloudData.students.filter(s => s.feeStatus === "Due")
           : recordFilter === "absent"
-            ? state.students.filter(s => !s.presentToday)
-            : state.students;
+            ? cloudData.students.filter(s => !s.presentToday)
+            : cloudData.students;
 
         const filterTitle = recordFilter === "due"
           ? `Fees Due (${listToShow.length})`
           : recordFilter === "absent"
             ? `Absent Today (${listToShow.length})`
-            : `Students (${state.students.length})`;
+            : `Students (${cloudData.students.length})`;
 
         const header = `
           <div class="section-title">
@@ -1114,7 +1182,7 @@
             <button class="btn-primary" style="width:auto; padding:8px 14px; font-size:12px;" onclick="openStudentModal()">+ Add Student</button>
           </div>
           <div class="filter-chips">
-            <button type="button" class="filter-chip ${recordFilter === 'all' ? 'active' : ''}" onclick="openRecordsWithFilter('all')">All (${state.students.length})</button>
+            <button type="button" class="filter-chip ${recordFilter === 'all' ? 'active' : ''}" onclick="openRecordsWithFilter('all')">All (${cloudData.students.length})</button>
             <button type="button" class="filter-chip ${recordFilter === 'absent' ? 'active' : ''}" onclick="openRecordsWithFilter('absent')">Absent Today</button>
             <button type="button" class="filter-chip ${recordFilter === 'due' ? 'active' : ''}" onclick="openRecordsWithFilter('due')">Fees Due</button>
           </div>
@@ -1123,12 +1191,12 @@
         if (listToShow.length === 0) {
           el.innerHTML = header + `
             <div class="empty-state">
-              <div style="font-size:36px;">${state.students.length === 0 ? '🧑‍🎓' : '✅'}</div>
-              <h3>${state.students.length === 0 ? 'No Students Added Yet' : 'No Matching Students'}</h3>
-              <p>${state.students.length === 0
-                ? 'Add students with their own Login ID & Password so they can sign in.'
+              <div style="font-size:36px;">${cloudData.students.length === 0 ? '🧑‍🎓' : '✅'}</div>
+              <h3>${cloudData.students.length === 0 ? 'No Students Added Yet' : 'No Matching Students'}</h3>
+              <p>${cloudData.students.length === 0
+                ? 'Add students with their own Login ID & Password so they can sign in from any phone.'
                 : 'No students match this filter right now. Tap "All" to see everyone.'}</p>
-              ${state.students.length === 0
+              ${cloudData.students.length === 0
                 ? `<button class="btn-primary" style="width:auto;" onclick="openStudentModal()">+ Add First Student</button>`
                 : `<button class="btn-soft" onclick="openRecordsWithFilter('all')">Show All Students</button>`}
             </div>
@@ -1168,7 +1236,7 @@
           `;
         }).join("");
       } else {
-        const me = state.students.find(s => s.id === state.session.studentId);
+        const me = cloudData.students.find(s => s.id === localPrefs.session.studentId);
         if (!me) return;
         el.innerHTML = `
           <div class="section-title"><span>My Academic Record</span></div>
@@ -1186,30 +1254,32 @@
       }
     }
 
-    function toggleAtt(id) {
-      const s = state.students.find(x => x.id === id);
+    window.toggleAtt = function (id) {
+      const s = cloudData.students.find(x => x.id === id);
+      if (!s) return;
       s.presentToday = !s.presentToday;
       s.attendance = Math.min(100, Math.max(0, s.attendance + (s.presentToday ? 1 : -1)));
-      saveState(); renderRecords(); renderHome();
-    }
+      saveCloudData(); renderRecords(); renderHome();
+    };
 
-    function toggleFee(id) {
-      const s = state.students.find(x => x.id === id);
+    window.toggleFee = function (id) {
+      const s = cloudData.students.find(x => x.id === id);
+      if (!s) return;
       s.feeStatus = s.feeStatus === "Paid" ? "Due" : "Paid";
-      saveState(); renderRecords(); renderHome();
-    }
+      saveCloudData(); renderRecords(); renderHome();
+    };
 
-    function deleteStudent(id) {
-      const s = state.students.find(x => x.id === id);
+    window.deleteStudent = function (id) {
+      const s = cloudData.students.find(x => x.id === id);
       if (!s) return;
       if (!confirm(`Delete ${s.name}? This will remove their login ID and records.`)) return;
-      state.students = state.students.filter(x => x.id !== id);
+      cloudData.students = cloudData.students.filter(x => x.id !== id);
       liveParticipants = liveParticipants.filter(n => n !== s.name);
-      saveState(); renderRecords(); renderHome(); renderChat(); renderLiveGrid();
-    }
+      saveCloudData(); renderRecords(); renderHome(); renderChat(); renderLiveGrid();
+    };
 
-    function openStudentModal(editId = null) {
-      const st = editId ? state.students.find(s => s.id === editId) : null;
+    window.openStudentModal = function (editId = null) {
+      const st = editId ? cloudData.students.find(s => s.id === editId) : null;
       document.getElementById("modalContent").innerHTML = `
         <h3 style="margin-bottom:14px;">${st ? 'Edit Student Details' : 'Add New Student'}</h3>
         <div class="field">
@@ -1253,9 +1323,9 @@
         </div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
-    }
+    };
 
-    function saveStudent(editId) {
+    window.saveStudent = function (editId) {
       const name = document.getElementById("stName").value.trim();
       const className = document.getElementById("stClass").value.trim() || "Class 10";
       const feeAmount = Number(document.getElementById("stFee").value) || 0;
@@ -1269,7 +1339,7 @@
         return;
       }
 
-      const duplicate = state.students.find(
+      const duplicate = cloudData.students.find(
         s => s.id !== editId && (s.loginId || "").toLowerCase() === loginId.toLowerCase()
       );
       if (duplicate) {
@@ -1278,7 +1348,7 @@
       }
 
       if (editId) {
-        const s = state.students.find(x => x.id === editId);
+        const s = cloudData.students.find(x => x.id === editId);
         if (s) {
           s.name = name;
           s.className = className;
@@ -1289,26 +1359,26 @@
           s.remark = remark;
         }
       } else {
-        state.students.push({
+        cloudData.students.push({
           id: "s" + Date.now(),
           name, className, feeAmount, loginId, password,
           feeStatus, remark, attendance: 100, presentToday: true
         });
       }
 
-      saveState();
+      saveCloudData();
       closeModal();
       renderHome();
       renderRecords();
       renderChat();
-    }
+    };
 
-    function closeModal() {
+    window.closeModal = function () {
       document.getElementById("modalBackdrop").classList.remove("open");
-    }
+    };
 
     applyTheme();
-    if (state.session) bootApp();
+    if (localPrefs.session) bootApp();
   </script>
 </body>
 </html>
