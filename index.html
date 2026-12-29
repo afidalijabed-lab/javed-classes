@@ -1,998 +1,1210 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Javed Sir's Classes - School & Coaching Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Javed Sir's Classes - Coaching App</title>
   <style>
     :root {
-      --primary: #3b82f6;
-      --primary-dark: #2563eb;
-      --secondary: #8b5cf6;
-      --accent: #f59e0b;
-      --teal: #14b8a6;
-      --success: #10b981;
-      --success-bg: #d1fae5;
-      --success-text: #065f46;
-      --danger: #ef4444;
-      --danger-bg: #fee2e2;
-      --danger-text: #991b1b;
-      --whatsapp: #22c55e;
-      --whatsapp-dark: #16a34a;
-      --bg: #f0f4ff;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
+      --bg-main: #f3f6ff;
+      --bg-card: #ffffff;
+      --bg-soft: #eef2ff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
       --border: #e2e8f0;
-      --radius: 16px;
-      --shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+      --primary: #4f46e5;
+      --primary-light: #6366f1;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-sky: #0ea5e9;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --watermark-color: rgba(79, 70, 229, 0.055);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0b1120;
+      --bg-card: #151e32;
+      --bg-soft: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #28354d;
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --nav-bg: rgba(21, 30, 50, 0.94);
+      --watermark-color: rgba(129, 140, 248, 0.065);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
     * {
       box-sizing: border-box;
-      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      margin: 0;
-      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 50%, #ecfeff 100%);
-      color: var(--text);
+      background: #0f172a;
+      display: flex;
+      justify-content: center;
       min-height: 100vh;
     }
 
-    .hidden { display: none !important; }
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Repeating diagonal "J Classes" watermark background */
+    .app-shell::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      pointer-events: none;
+      z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'%3E%3Ctext x='15' y='65' transform='rotate(-25 90 60)' fill='%234f46e5' fill-opacity='0.06' font-family='Arial, sans-serif' font-weight='800' font-size='22'%3EJ Classes%3C/text%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    [data-theme="dark"] .app-shell::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'%3E%3Ctext x='15' y='65' transform='rotate(-25 90 60)' fill='%23818cf8' fill-opacity='0.075' font-family='Arial, sans-serif' font-weight='800' font-size='22'%3EJ Classes%3C/text%3E%3C/svg%3E");
+    }
+
+    .content-layer {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
 
     /* Header */
-    header {
-      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
-      color: #fff;
-      padding: 16px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.28);
+    .app-header {
       position: sticky;
       top: 0;
       z-index: 20;
-    }
-
-    .header-brand {
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
     }
 
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      background: rgba(255, 255, 255, 0.2);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
       border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.3rem;
-      backdrop-filter: blur(4px);
-    }
-
-    .header-brand h1 {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .header-brand p {
-      margin: 0;
-      font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.88);
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    /* Minimal Status Dot Only */
-    .status-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #fbbf24;
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
-      transition: all 0.3s ease;
-    }
-    .status-dot.online {
-      background: #4ade80;
-      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.35), 0 0 10px #4ade80;
-    }
-    .status-dot.offline {
-      background: #f87171;
-      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.35);
-    }
-
-    .container {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 24px 16px 48px;
-    }
-
-    /* Cards */
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-    }
-
-    /* Login Page */
-    .login-wrapper {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: calc(100vh - 130px);
-    }
-
-    .login-box {
-      width: 100%;
-      max-width: 410px;
-      padding: 36px 28px;
-      text-align: center;
-      border-top: 6px solid #7c3aed;
-    }
-
-    .login-badge {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 16px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
       color: #fff;
-      font-size: 1.9rem;
+      font-weight: 800;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
       display: flex;
       align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.32);
+      gap: 5px;
     }
 
-    .login-box h2 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--text);
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      display: inline-block;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
     }
 
-    .login-subtitle {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin: 0 0 24px;
-    }
-
-    .form-group {
-      text-align: left;
-      margin-bottom: 14px;
-    }
-
-    h3 {
-      margin: 0 0 16px;
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: var(--text);
+    .header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      margin: 0 0 6px;
-      color: #475569;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.94rem;
-      color: var(--text);
-      background: #f8fafc;
-      transition: all 0.2s ease;
-      outline: none;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      background: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.14);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 90px;
-    }
-
-    /* Buttons */
-    button {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.9rem;
-      transition: all 0.18s ease;
-    }
-
-    button:active { transform: scale(0.97); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
-    }
-    .btn-primary:hover {
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.36);
-      filter: brightness(1.04);
-    }
-
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-success:hover { background: #059669; }
-
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-danger:hover { background: #dc2626; }
-
-    .btn-wa { background: var(--whatsapp); color: #fff; }
-    .btn-wa:hover { background: var(--whatsapp-dark); }
-
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.18);
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
-      color: #fff;
-      padding: 7px 15px;
-      font-size: 0.84rem;
-    }
-    .btn-outline:hover { background: rgba(255, 255, 255, 0.28); }
-
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 0.8rem;
-      border-radius: 9px;
-    }
-
-    .error-msg {
-      color: var(--danger-text);
-      background: var(--danger-bg);
-      padding: 10px 12px;
+    .icon-btn {
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      margin: 10px 0 0;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* Screens */
+    .screen {
+      padding: 16px;
+      padding-bottom: 88px;
       display: none;
     }
 
-    /* Colorful Tabs */
-    .tabs {
+    .screen.active {
+      display: block;
+    }
+
+    /* Login */
+    .login-wrap {
+      padding: 28px 20px;
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .login-hero {
+      text-align: center;
       margin-bottom: 20px;
-      background: rgba(255, 255, 255, 0.85);
-      padding: 6px;
-      border-radius: 14px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-      width: fit-content;
-      max-width: 100%;
     }
 
-    .tab-btn {
-      background: transparent;
-      color: #475569;
-      padding: 9px 18px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
-      color: #fff;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.24);
+    .login-hero h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 8px;
     }
 
-    /* Colorful Stat Cards */
-    .grid {
+    .login-hero p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .role-tabs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-soft);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .role-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .role-tab.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-soft {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Banner & Stats */
+    .hero-banner {
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-banner h2 {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .hero-banner p {
+      font-size: 12px;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
     .stat-card {
-      padding: 20px;
-      border-radius: var(--radius);
-      color: #fff;
-      box-shadow: 0 8px 18px -4px rgba(15, 23, 42, 0.14);
-      position: relative;
-      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
     }
-    .stat-card.blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
-    .stat-card.green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
-    .stat-card.coral { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); }
-    .stat-card.purple { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
 
     .stat-label {
-      font-size: 0.8rem;
-      font-weight: 500;
-      opacity: 0.92;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
     }
 
-    .stat-val {
-      font-size: 1.7rem;
-      font-weight: 700;
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
       margin-top: 6px;
     }
 
-    /* Tables */
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-      background: #fff;
-    }
-
-    th, td {
-      padding: 13px 14px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
-
-    tr:last-child td { border-bottom: none; }
-
-    th {
-      background: #f1f5f9;
-      color: #475569;
+    .stat-sub {
+      font-size: 11px;
+      margin-top: 4px;
       font-weight: 600;
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
 
-    tbody tr:hover { background: #f8fafc; }
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 14px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .quick-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .quick-tile .emoji {
+      font-size: 22px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .quick-tile span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
 
     .badge {
-      padding: 4px 11px;
-      border-radius: 20px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
     }
-    .badge-paid { background: var(--success-bg); color: var(--success-text); }
-    .badge-due { background: var(--danger-bg); color: var(--danger-text); }
 
-    .row-actions {
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: #059669; }
+    .badge-rose { background: rgba(244, 63, 94, 0.15); color: #e11d48; }
+    .badge-indigo { background: rgba(79, 70, 229, 0.15); color: #4f46e5; }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: #d97706; }
+
+    /* Live Class Video Grid */
+    .video-stage {
+      background: #0f172a;
+      color: #fff;
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .rec-bar {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .rec-pill {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.25);
+      color: #fda4af;
+      font-weight: 700;
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f43f5e;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tile-cam {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px 8px;
+      text-align: center;
+    }
+
+    .tile-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      margin: 0 auto 6px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    }
+
+    .controls-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
       flex-wrap: wrap;
     }
 
-    .hw-box {
-      white-space: pre-line;
-      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
-      color: #1e293b;
-      padding: 18px;
-      border-radius: 12px;
-      border-left: 5px solid #6366f1;
-      line-height: 1.6;
-      margin: 0;
-      font-size: 0.95rem;
-    }
-
-    .welcome-banner {
-      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+    .ctrl-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
       color: #fff;
-      padding: 22px 24px;
-      border-radius: var(--radius);
-      margin-bottom: 20px;
-      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.22);
+      background: #334155;
     }
 
-    .welcome-banner h2 {
-      margin: 0;
-      font-size: 1.45rem;
+    .ctrl-btn.danger { background: #e11d48; }
+    .ctrl-btn.active { background: #10b981; }
+
+    /* Chat */
+    .chat-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
     }
 
-    .welcome-banner p {
-      margin: 4px 0 0;
-      opacity: 0.9;
-      font-size: 0.9rem;
+    .chat-pill {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    @media (max-width: 600px) {
-      header { padding: 14px 16px; }
-      .header-brand h1 { font-size: 1.05rem; }
-      .card { padding: 18px 16px; }
-      .tabs { width: 100%; }
-      .tab-btn { flex: 1 1 auto; text-align: center; padding: 8px 10px; font-size: 0.82rem; }
+    .chat-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .messages-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .msg.me {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.other {
+      align-self: flex-start;
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-meta {
+      font-size: 10px;
+      opacity: 0.75;
+      margin-bottom: 2px;
+      font-weight: 700;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      z-index: 25;
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 10px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn .ico { font-size: 18px; }
+    .nav-btn.active { color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
     }
   </style>
 </head>
 <body>
+  <div class="app-shell">
+    <div class="content-layer">
 
-  <header>
-    <div class="header-brand">
-      <div class="brand-icon">🎓</div>
-      <div>
-        <h1>Javed Sir's Classes</h1>
-        <p id="headerSubtitle">Student & Admin Portal</p>
-      </div>
-    </div>
-    <div class="header-right">
-      <div id="syncDot" class="status-dot" title="Status"></div>
-      <button id="logoutBtn" class="btn-outline hidden" onclick="logout()">Logout</button>
-    </div>
-  </header>
-
-  <div class="container">
-
-    <!-- LOGIN SECTION (Clean, No Demo Credentials Shown) -->
-    <div id="loginSection" class="login-wrapper">
-      <div class="card login-box">
-        <div class="login-badge">📚</div>
-        <h2>Welcome Back!</h2>
-        <p class="login-subtitle">Enter your User ID and Password to sign in.</p>
-
-        <div class="form-group">
-          <label for="loginId">User ID</label>
-          <input type="text" id="loginId" placeholder="Enter your User ID" autocomplete="username" />
+      <!-- LOGIN VIEW -->
+      <div id="loginView" class="login-wrap">
+        <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+          <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" id="loginThemeBtn">🌙</button>
         </div>
-
-        <div class="form-group">
-          <label for="loginPass">Password</label>
-          <input type="password" id="loginPass" placeholder="Enter your Password" autocomplete="current-password" />
-        </div>
-
-        <p id="loginError" class="error-msg">Invalid User ID or Password. Please try again.</p>
-
-        <button class="btn-primary" style="width:100%; margin-top:18px; padding:13px; font-size:0.98rem;" onclick="handleLogin()">Sign In</button>
-      </div>
-    </div>
-
-    localStorage.setItem("javed_active_user", JSON.stringify(currentUser));
-    
-    <!-- ADMIN DASHBOARD -->
-    <div id="adminSection" class="hidden">
-      <div class="grid" style="margin-bottom:22px;">
-        <div class="stat-card blue">
-          <div class="stat-label">Total Students</div>
-          <div class="stat-val" id="statTotalStudents">0</div>
-        </div>
-        <div class="stat-card green">
-          <div class="stat-label">Fees Collected</div>
-          <div class="stat-val" id="statTotalPaid">₹0</div>
-        </div>
-        <div class="stat-card coral">
-          <div class="stat-label">Fees Pending</div>
-          <div class="stat-val" id="statTotalDue">₹0</div>
-        </div>
-      </div>
-
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchAdminTab('studentsTab', this)">Students</button>
-        <button class="tab-btn" onclick="switchAdminTab('feesTab', this)">Fees</button>
-        <button class="tab-btn" onclick="switchAdminTab('attendanceTab', this)">Attendance</button>
-        <button class="tab-btn" onclick="switchAdminTab('homeworkTab', this)">Homework</button>
-      </div>
-
-      <!-- Tab 1: Students -->
-      <div id="studentsTab" class="card">
-        <h3>➕ Add New Student</h3>
-        <div class="grid">
-          <div><label>Student Name</label><input id="sName" placeholder="e.g. Amit Kumar"></div>
-          <div><label>Class</label><input id="sClass" placeholder="e.g. Class 10"></div>
-          <div><label>WhatsApp Number</label><input id="sPhone" type="tel" placeholder="10-digit number"></div>
-          <div><label>Total / Monthly Fee (₹)</label><input id="sTotalFee" type="number" placeholder="e.g. 1000"></div>
-          <div><label>Login ID</label><input id="sId" placeholder="e.g. STU101"></div>
-          <div><label>Password</label><input id="sPass" placeholder="Create password"></div>
-        </div>
-        <button class="btn-primary" style="margin-top:16px;" onclick="addStudent()">Add Student</button>
-
-        <h3 style="margin-top:28px;">👥 Enrolled Students</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Login ID</th><th>Name & Class</th><th>WhatsApp</th><th>Progress Remark</th><th>Actions</th></tr>
-            </thead>
-            <tbody id="studentTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Tab 2: Fees -->
-      <div id="feesTab" class="card hidden">
-        <h3>💳 Fee Management</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Student</th><th>Total</th><th>Paid</th><th>Pending</th><th>Last Paid</th><th>Status</th><th>Actions</th></tr>
-            </thead>
-            <tbody id="feeTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Tab 3: Attendance -->
-      <div id="attendanceTab" class="card hidden">
-        <h3>📅 Daily Attendance — <span id="todayDateLabel" style="color:var(--primary-dark);"></span></h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Student</th><th>Total Days</th><th>Present</th><th>Attendance %</th><th>Mark Today</th></tr>
-            </thead>
-            <tbody id="attendanceTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Tab 4: Homework WhatsApp -->
-      <div id="homeworkTab" class="card hidden">
-        <h3>📝 Homework & WhatsApp Share</h3>
-        <div class="grid" style="grid-template-columns: 1fr;">
-          <div>
-            <label>Filter by Class</label>
-            <select id="hwClassFilter" onchange="renderHomeworkList()">
-              <option value="ALL">All Classes</option>
-            </select>
+        <div class="login-card">
+          <div class="login-hero">
+            <div class="brand-logo" style="margin:0 auto; width:54px; height:54px; font-size:22px;">JC</div>
+            <h1>Javed Sir's Classes</h1>
+            <p>Live Classes • Chat • Lectures • Fees</p>
           </div>
-          <div>
-            <label>Homework Message</label>
-            <textarea id="hwMessage" placeholder="Write today's homework assignment here..."></textarea>
+
+          <div class="role-tabs">
+            <button class="role-tab active" id="tabAdmin" onclick="selectRole('admin')">Admin Login</button>
+            <button class="role-tab" id="tabStudent" onclick="selectRole('student')">Student Login</button>
           </div>
-        </div>
-        <button class="btn-primary" style="margin-top:12px;" onclick="saveHomeworkToPortals()">Publish Homework</button>
 
-        <p style="font-size:0.85rem; color:var(--muted); margin:18px 0 10px;">
-          Click <strong>Send WhatsApp</strong> next to a student to share this homework directly:
-        </p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Student</th><th>Class</th><th>Phone</th><th>Action</th></tr>
-            </thead>
-            <tbody id="hwTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    localStorage.setItem("javed_active_user", JSON.stringify(currentUser));
-
-    <!-- STUDENT DASHBOARD -->
-    <div id="studentSection" class="hidden">
-      <div class="welcome-banner">
-        <h2 id="stuWelcome">Welcome!</h2>
-        <p id="stuMeta"></p>
-      </div>
-
-      <div class="grid" style="margin-bottom:20px;">
-        <div class="stat-card blue">
-          <div class="stat-label">Total Fee</div>
-          <div class="stat-val" id="stuTotalFee">₹0</div>
-        </div>
-        <div class="stat-card green">
-          <div class="stat-label">Fee Paid</div>
-          <div class="stat-val" id="stuPaidFee">₹0</div>
-        </div>
-        <div class="stat-card coral">
-          <div class="stat-label">Fee Pending</div>
-          <div class="stat-val" id="stuDueFee">₹0</div>
-        </div>
-        <div class="stat-card purple">
-          <div class="stat-label">Attendance</div>
-          <div class="stat-val" id="stuAttendance">0%</div>
+          <div class="field">
+            <label id="loginUserLabel">Admin Username / Phone</label>
+            <input type="text" id="loginUser" placeholder="Enter username" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="loginPass" placeholder="Enter password" />
+          </div>
+          <button class="btn-primary" onclick="doLogin()">Sign In</button>
+          <p id="loginErr" style="color:#e11d48; font-size:12px; text-align:center; margin-top:10px; font-weight:700;"></p>
         </div>
       </div>
 
-      <div class="grid">
-        <div class="card">
-          <h3>💳 Fee Summary</h3>
-          <p style="margin:0 0 10px;"><strong>Status:</strong> <span id="stuFeeStatus"></span></p>
-          <p style="margin:0;"><strong>Last Payment Date:</strong> <span id="stuLastDate">-</span></p>
-        </div>
-        <div class="card">
-          <h3>⭐ Teacher's Remark</h3>
-          <p id="stuProgress" style="margin:0; line-height:1.5; color:#334155;">No remarks available yet.</p>
-        </div>
-      </div>
+      <!-- MAIN APP VIEW -->
+      <div id="appView" style="display:none; flex-direction:column; flex:1;">
+        <header class="app-header">
+          <div class="brand">
+            <div class="brand-logo">JC</div>
+            <div>
+              <div class="brand-title">Javed Sir's Classes</div>
+              <div class="brand-sub"><span class="sync-dot"></span> <span id="headerRoleText">Live Sync</span></div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="icon-btn" onclick="toggleTheme()" title="Theme" id="themeBtn">🌙</button>
+            <button class="icon-btn" onclick="doLogout()" title="Logout">🚪</button>
+          </div>
+        </header>
 
-      <div class="card">
-        <h3>📖 Latest Homework</h3>
-        <p id="stuHomework" class="hw-box"></p>
+        <!-- HOME TAB -->
+        <main id="screenHome" class="screen active"></main>
+
+        <!-- LIVE VIDEO TAB -->
+        <main id="screenLive" class="screen">
+          <div class="video-stage">
+            <div class="rec-bar">
+              <div><strong>🔴 Live Classroom</strong> • <span id="liveCount">2</span> joined</div>
+              <div id="recIndicator" style="display:none;" class="rec-pill"><span class="rec-dot"></span> REC <span id="recTimer">00:00</span></div>
+            </div>
+            <div class="video-grid" id="videoGrid"></div>
+            <div class="controls-bar">
+              <button class="ctrl-btn active" id="micBtn" onclick="toggleMic()">🎤 Mic On</button>
+              <button class="ctrl-btn active" id="camBtn" onclick="toggleCam()">📷 Cam On</button>
+              <button class="ctrl-btn" id="recBtn" onclick="toggleRecord()">⏺ Record</button>
+              <button class="ctrl-btn" onclick="raiseHand()">✋ Hand</button>
+            </div>
+          </div>
+
+          <div class="card" id="addStudentPanel">
+            <div class="row">
+              <strong>Add Student to Live Call</strong>
+              <button class="btn-soft" onclick="addNextStudentToCall()">+ Add Student</button>
+            </div>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">
+              Admin can add any number of students from the roster into the live video class and save the recording directly to the Lectures library.
+            </p>
+          </div>
+        </main>
+
+        <!-- CHAT TAB -->
+        <main id="screenChat" class="screen">
+          <div class="chat-list" id="chatThreads"></div>
+          <div class="messages-box" id="messagesBox"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button class="btn-primary" style="width:auto; padding:10px 16px;" onclick="sendMessage()">Send</button>
+          </div>
+        </main>
+
+        <!-- LECTURES TAB -->
+        <main id="screenLectures" class="screen">
+          <div class="section-title">
+            <span>Recorded Lectures</span>
+            <span class="badge badge-indigo" id="lectureCountBadge">0 Videos</span>
+          </div>
+          <div id="lecturesList"></div>
+        </main>
+
+        <!-- RECORDS TAB (Attendance, Fees & Remarks) -->
+        <main id="screenRecords" class="screen"></main>
+
+        <!-- BOTTOM NAV -->
+        <nav class="bottom-nav">
+          <button class="nav-btn active" data-screen="Home" onclick="switchTab('Home', this)"><span class="ico">🏠</span><span>Home</span></button>
+          <button class="nav-btn" data-screen="Live" onclick="switchTab('Live', this)"><span class="ico">📹</span><span>Live</span></button>
+          <button class="nav-btn" data-screen="Chat" onclick="switchTab('Chat', this)"><span class="ico">💬</span><span>Chat</span></button>
+          <button class="nav-btn" data-screen="Lectures" onclick="switchTab('Lectures', this)"><span class="ico">🎬</span><span>Lectures</span></button>
+          <button class="nav-btn" data-screen="Records" onclick="switchTab('Records', this)"><span class="ico">📋</span><span>Records</span></button>
+        </nav>
       </div>
     </div>
   </div>
 
-  <!-- Firebase SDK (Compat v10) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
 
   <script>
-    // =================================================================
-    // PASTE YOUR FIREBASE CONFIG HERE
-    // =================================================================
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+    // Default Seed Data
+    const DEFAULT_STATE = {
+      theme: "light",
+      session: null,
+      students: [
+        { id: "s1", name: "Aarav Verma", className: "Class 10", attendance: 92, presentToday: true, feeStatus: "Paid", feeAmount: 1500, remark: "Very consistent in Java & Maths." },
+        { id: "s2", name: "Zoya Khan", className: "Class 10", attendance: 86, presentToday: true, feeStatus: "Due", feeAmount: 1500, remark: "Needs extra practice in loops." },
+        { id: "s3", name: "Rohan Das", className: "Class 9", attendance: 79, presentToday: false, feeStatus: "Due", feeAmount: 1200, remark: "Good grasp of flowcharts." },
+        { id: "s4", name: "Ananya Roy", className: "Class 11", attendance: 95, presentToday: true, feeStatus: "Paid", feeAmount: 1800, remark: "Excellent performance in tests." }
+      ],
+      lectures: [
+        { id: "l1", title: "Java Loops & Nested For Practice", batch: "Class 10", duration: "42:10", date: "Dec 27, 2026" },
+        { id: "l2", title: "Flowcharts & Algorithm Basics", batch: "Class 9", duration: "35:45", date: "Dec 25, 2026" }
+      ],
+      chats: {
+        group: [
+          { from: "Javed Sir", text: "Today's live class starts at 6:00 PM sharp. Join from the Live tab!", time: "5:30 PM" },
+          { from: "Aarav Verma", text: "Ok Sir, I'll join on time.", time: "5:34 PM" }
+        ],
+        s1: [{ from: "Javed Sir", text: "Aarav, keep up the great work in Class 10 Java!", time: "Yesterday" }],
+        s2: [{ from: "Javed Sir", text: "Zoya, please revise nested loops before tomorrow's test.", time: "Yesterday" }]
+      }
     };
 
-    const ADMIN_ID = "admin";
-    const ADMIN_PASS = "123";
+    const STORAGE_KEY = "javed_classes_app_v2";
+    let state = loadState();
+    let selectedLoginRole = "admin";
+    let activeThread = "group";
+    let liveParticipants = ["Javed Sir", "Aarav Verma"];
+    let micOn = true, camOn = true, recording = false, recSeconds = 0, recInterval = null;
 
-    let students = [];
-    let latestHomework = "No new homework assigned today.";
-    let currentUser = null;
-    let db = null;
-    let isFirebaseReady = false;
-
-    const syncDot = document.getElementById("syncDot");
-
-    document.getElementById("loginPass").addEventListener("keypress", (e) => {
-      if (e.key === "Enter") handleLogin();
-    });
-
-    try {
-      if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.database();
-        isFirebaseReady = true;
-
-        db.ref("students").on("value", (snapshot) => {
-          const val = snapshot.val();
-          students = val ? Object.values(val) : [];
-          syncDot.className = "status-dot online";
-          refreshActiveView();
-        }, () => {
-          syncDot.className = "status-dot offline";
-        });
-
-        db.ref("latestHomework").on("value", (snapshot) => {
-          if (snapshot.val() !== null) {
-            latestHomework = snapshot.val();
-            const hwInput = document.getElementById("hwMessage");
-            if (hwInput && document.activeElement !== hwInput) {
-              hwInput.value = latestHomework;
-            }
-            refreshActiveView();
-          }
-        });
-      } else {
-        students = JSON.parse(localStorage.getItem("javed_coaching_students")) || [];
-        latestHomework = localStorage.getItem("javed_coaching_hw") || "No new homework assigned today.";
-        syncDot.className = "status-dot offline";
-      }
-    } catch (e) {
-      syncDot.className = "status-dot offline";
-    }
-
-    function saveData() {
-      if (isFirebaseReady && db) {
-        db.ref("students").set(students);
-        db.ref("latestHomework").set(latestHomework);
-      } else {
-        localStorage.setItem("javed_coaching_students", JSON.stringify(students));
-        localStorage.setItem("javed_coaching_hw", latestHomework);
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
       }
     }
 
-    function refreshActiveView() {
-      if (!currentUser) return;
-      if (currentUser.role === "admin") {
-        renderAllAdmin();
-      } else if (currentUser.role === "student") {
-        const stu = students.find(s => s.id === currentUser.studentId);
-        if (stu) showStudentDashboard(stu);
-      }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function todayISO() {
-      return new Date().toISOString().split("T")[0];
+    // Theme
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      const icon = state.theme === "dark" ? "☀️" : "🌙";
+      document.getElementById("themeBtn").textContent = icon;
+      document.getElementById("loginThemeBtn").textContent = icon;
     }
 
-    function handleLogin() {
-      const id = document.getElementById("loginId").value.trim();
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      saveState();
+    }
+
+    // Login
+    function selectRole(role) {
+      selectedLoginRole = role;
+      document.getElementById("tabAdmin").classList.toggle("active", role === "admin");
+      document.getElementById("tabStudent").classList.toggle("active", role === "student");
+      document.getElementById("loginUserLabel").textContent = role === "admin" ? "Admin Username / Phone" : "Student Name / Roll ID";
+      document.getElementById("loginErr").textContent = "";
+    }
+
+    function doLogin() {
+      const user = document.getElementById("loginUser").value.trim();
       const pass = document.getElementById("loginPass").value.trim();
-      const err = document.getElementById("loginError");
+      const err = document.getElementById("loginErr");
 
-      if (id === ADMIN_ID && pass === ADMIN_PASS) {
-        currentUser = { role: "admin" };
-        err.style.display = "none";
-        showAdminDashboard();
+      if (!user || !pass) {
+        err.textContent = "Please enter both username and password.";
         return;
       }
-      const stu = students.find(s => s.id.toLowerCase() === id.toLowerCase() && s.pass === pass);
-      if (stu) {
-        currentUser = { role: "student", studentId: stu.id };
-        err.style.display = "none";
-        showStudentDashboard(stu);
-        return;
+
+      if (selectedLoginRole === "admin") {
+        state.session = { role: "admin", name: "Javed Sir", studentId: null };
+      } else {
+        const found = state.students.find(s => s.name.toLowerCase().includes(user.toLowerCase())) || state.students[0];
+        state.session = { role: "student", name: found.name, studentId: found.id };
       }
-      err.style.display = "block";
+
+      saveState();
+      bootApp();
     }
 
-    function logout() {
-      currentUser = null;
-      localStorage.removeItem("javed_active_user");
-      document.getElementById("loginSection").classList.remove("hidden");
-      document.getElementById("adminSection").classList.add("hidden");
-      document.getElementById("studentSection").classList.add("hidden");
-      document.getElementById("logoutBtn").classList.add("hidden");
-      document.getElementById("headerSubtitle").innerText = "Student & Admin Portal";
-      document.getElementById("loginId").value = "";
-      document.getElementById("loginPass").value = "";
-      document.getElementById("loginError").style.display = "none";
+    function doLogout() {
+      state.session = null;
+      saveState();
+      document.getElementById("appView").style.display = "none";
+      document.getElementById("loginView").style.display = "flex";
     }
 
-    function showAdminDashboard() {
-      document.getElementById("loginSection").classList.add("hidden");
-      document.getElementById("studentSection").classList.add("hidden");
-      document.getElementById("adminSection").classList.remove("hidden");
-      document.getElementById("logoutBtn").classList.remove("hidden");
-      document.getElementById("headerSubtitle").innerText = "Admin Dashboard";
-      document.getElementById("todayDateLabel").innerText = todayISO();
-      document.getElementById("hwMessage").value = latestHomework;
-      renderAllAdmin();
+    function bootApp() {
+      if (!state.session) return;
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("appView").style.display = "flex";
+      document.getElementById("headerRoleText").textContent =
+        state.session.role === "admin" ? "Admin Portal • Live Sync" : `${state.session.name} • Live Sync`;
+      document.getElementById("addStudentPanel").style.display = state.session.role === "admin" ? "block" : "none";
+
+      renderHome();
+      renderLiveGrid();
+      renderChat();
+      renderLectures();
+      renderRecords();
     }
 
-    function switchAdminTab(tabId, btn) {
-      ["studentsTab", "feesTab", "attendanceTab", "homeworkTab"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-      });
-      document.getElementById(tabId).classList.remove("hidden");
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+    function switchTab(name, btn) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      else document.querySelector(`.nav-btn[data-screen="${name}"]`)?.classList.add("active");
     }
 
-    function renderAllAdmin() {
-      renderStats();
-      renderStudents();
-      renderFees();
-      renderAttendance();
-      updateClassFilter();
-      renderHomeworkList();
-    }
+    // Home Dashboard (Strictly Separated Admin vs Student)
+    function renderHome() {
+      const box = document.getElementById("screenHome");
+      if (state.session.role === "admin") {
+        const total = state.students.length;
+        const presentCount = state.students.filter(s => s.presentToday).length;
+        const attPct = Math.round((presentCount / total) * 100);
+        const dueStudents = state.students.filter(s => s.feeStatus === "Due");
+        const dueAmt = dueStudents.reduce((a, b) => a + b.feeAmount, 0);
 
-    function renderStats() {
-      const totalPaid = students.reduce((sum, s) => sum + Number(s.paidFee || 0), 0);
-      const totalDue = students.reduce((sum, s) => sum + Math.max(0, Number(s.totalFee) - Number(s.paidFee)), 0);
-      document.getElementById("statTotalStudents").innerText = students.length;
-      document.getElementById("statTotalPaid").innerText = "₹" + totalPaid;
-      document.getElementById("statTotalDue").innerText = "₹" + totalDue;
-    }
+        box.innerHTML = `
+          <div class="hero-banner">
+            <div>
+              <h2>Welcome, Javed Sir 👋</h2>
+              <p>Manage live classes, students, fees & chats from one place.</p>
+            </div>
+            <div style="font-size:34px;">🎓</div>
+          </div>
 
-    function addStudent() {
-      const name = document.getElementById("sName").value.trim();
-      const cls = document.getElementById("sClass").value.trim() || "General";
-      const phone = document.getElementById("sPhone").value.trim();
-      const totalFee = Number(document.getElementById("sTotalFee").value) || 0;
-      const id = document.getElementById("sId").value.trim();
-      const pass = document.getElementById("sPass").value.trim();
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">TOTAL STUDENTS</div>
+              <div class="stat-value">${total}</div>
+              <div class="stat-sub" style="color:var(--primary);">Active batches</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">TODAY'S ATTENDANCE</div>
+              <div class="stat-value">${attPct}%</div>
+              <div class="stat-sub" style="color:var(--accent-green);">${presentCount}/${total} present</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">FEES PENDING</div>
+              <div class="stat-value">₹${dueAmt}</div>
+              <div class="stat-sub" style="color:var(--accent-rose);">${dueStudents.length} students due</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">RECORDED LECTURES</div>
+              <div class="stat-value">${state.lectures.length}</div>
+              <div class="stat-sub" style="color:var(--accent-sky);">Saved in library</div>
+            </div>
+          </div>
 
-      if (!name || !id || !pass) {
-        alert("Please fill in Student Name, Login ID, and Password.");
-        return;
+          <div class="section-title">Quick Admin Actions</div>
+          <div class="quick-grid">
+            <div class="quick-tile" onclick="switchTab('Live')"><span class="emoji">📹</span><span>Start Live</span></div>
+            <div class="quick-tile" onclick="switchTab('Chat')"><span class="emoji">💬</span><span>Group Chat</span></div>
+            <div class="quick-tile" onclick="switchTab('Records')"><span class="emoji">✅</span><span>Attendance</span></div>
+            <div class="quick-tile" onclick="switchTab('Records')"><span class="emoji">💰</span><span>Fees Due</span></div>
+            <div class="quick-tile" onclick="switchTab('Lectures')"><span class="emoji">🎬</span><span>Lectures</span></div>
+            <div class="quick-tile" onclick="openAddStudentModal()"><span class="emoji">➕</span><span>Add Student</span></div>
+          </div>
+        `;
+      } else {
+        const me = state.students.find(s => s.id === state.session.studentId) || state.students[0];
+        box.innerHTML = `
+          <div class="hero-banner" style="background:linear-gradient(135deg,#0ea5e9,#10b981);">
+            <div>
+              <h2>Hello, ${me.name} 👋</h2>
+              <p>${me.className} • Keep learning with Javed Sir</p>
+            </div>
+            <div style="font-size:34px;">📚</div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">MY ATTENDANCE</div>
+              <div class="stat-value">${me.attendance}%</div>
+              <div class="stat-sub" style="color:var(--accent-green);">${me.presentToday ? "Present today" : "Absent today"}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">MY FEE STATUS</div>
+              <div class="stat-value" style="color:${me.feeStatus === 'Paid' ? 'var(--accent-green)' : 'var(--accent-rose)'};">${me.feeStatus}</div>
+              <div class="stat-sub">₹${me.feeAmount} monthly</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">RECORDED LECTURES</div>
+              <div class="stat-value">${state.lectures.length}</div>
+              <div class="stat-sub" style="color:var(--accent-sky);">Ready to watch</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">CLASS BATCH</div>
+              <div class="stat-value" style="font-size:17px;">${me.className}</div>
+              <div class="stat-sub" style="color:var(--primary);">Active Student</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row">
+              <div>
+                <div style="font-size:12px; color:var(--text-muted); font-weight:700;">LIVE CLASS WITH JAVED SIR</div>
+                <div style="font-size:15px; font-weight:800; margin-top:3px;">Computer Science • 6:00 PM</div>
+              </div>
+              <button class="btn-primary" style="width:auto; padding:8px 14px;" onclick="switchTab('Live')">Join Now</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-size:12px; color:var(--text-muted); font-weight:700;">MY LATEST REMARK</div>
+            <p style="font-size:13px; margin-top:6px;">"${me.remark}"</p>
+          </div>
+        `;
       }
-      if (students.some(s => s.id.toLowerCase() === id.toLowerCase())) {
-        alert("This Login ID already exists. Please choose another one.");
-        return;
-      }
-      students.push({
-        id, pass, name, cls, phone, totalFee, paidFee: 0, lastPaidDate: "-",
-        totalDays: 0, presentDays: 0, progress: "New student enrolled."
-      });
-      saveData();
-      ["sName","sClass","sPhone","sTotalFee","sId","sPass"].forEach(k => document.getElementById(k).value = "");
-      renderAllAdmin();
     }
 
-    function renderStudents() {
-      const tbody = document.getElementById("studentTableBody");
-      tbody.innerHTML = students.map((s, idx) => `
-        <tr>
-          <td><strong>${s.id}</strong><br><span style="color:var(--muted);font-size:0.78rem;">Pass: ${s.pass}</span></td>
-          <td><strong>${s.name}</strong><br><span style="color:var(--muted);font-size:0.8rem;">${s.cls}</span></td>
-          <td>${s.phone || "-"}</td>
-          <td>${s.progress || "-"}</td>
-          <td class="row-actions">
-            <button class="btn-primary btn-sm" onclick="editProgress(${idx})">Edit Remark</button>
-            <button class="btn-danger btn-sm" onclick="deleteStudent(${idx})">Delete</button>
-          </td>
-        </tr>
+    // Live Class
+    function renderLiveGrid() {
+      const grid = document.getElementById("videoGrid");
+      document.getElementById("liveCount").textContent = liveParticipants.length;
+      grid.innerHTML = liveParticipants.map(name => `
+        <div class="tile-cam">
+          <div class="tile-avatar">${name.slice(0,2).toUpperCase()}</div>
+          <div style="font-size:12px; font-weight:700;">${name}</div>
+        </div>
       `).join("");
     }
 
-    function editProgress(idx) {
-      const newRemark = prompt("Enter progress remark for " + students[idx].name + ":", students[idx].progress);
-      if (newRemark !== null) {
-        students[idx].progress = newRemark;
-        saveData();
-        renderStudents();
+    function addNextStudentToCall() {
+      const candidate = state.students.find(s => !liveParticipants.includes(s.name));
+      if (!candidate) return alert("All students are already in the live call!");
+      liveParticipants.push(candidate.name);
+      renderLiveGrid();
+    }
+
+    function toggleMic() {
+      micOn = !micOn;
+      const b = document.getElementById("micBtn");
+      b.textContent = micOn ? "🎤 Mic On" : "🔇 Muted";
+      b.classList.toggle("active", micOn);
+    }
+
+    function toggleCam() {
+      camOn = !camOn;
+      const b = document.getElementById("camBtn");
+      b.textContent = camOn ? "📷 Cam On" : "🚫 Cam Off";
+      b.classList.toggle("active", camOn);
+    }
+
+    function raiseHand() {
+      alert(`${state.session.name} raised their hand ✋`);
+    }
+
+    function toggleRecord() {
+      const btn = document.getElementById("recBtn");
+      const ind = document.getElementById("recIndicator");
+      if (!recording) {
+        recording = true;
+        recSeconds = 0;
+        btn.textContent = "⏹ Stop & Save";
+        btn.classList.add("danger");
+        ind.style.display = "inline-flex";
+        recInterval = setInterval(() => {
+          recSeconds++;
+          const m = String(Math.floor(recSeconds / 60)).padStart(2, "0");
+          const s = String(recSeconds % 60).padStart(2, "0");
+          document.getElementById("recTimer").textContent = `${m}:${s}`;
+        }, 1000);
+      } else {
+        recording = false;
+        clearInterval(recInterval);
+        btn.textContent = "⏺ Record";
+        btn.classList.remove("danger");
+        ind.style.display = "none";
+        const dur = document.getElementById("recTimer").textContent;
+        state.lectures.unshift({
+          id: "l" + Date.now(),
+          title: `Live Class Recording (${new Date().toLocaleDateString()})`,
+          batch: "All Batches",
+          duration: dur,
+          date: "Just now"
+        });
+        saveState();
+        renderLectures();
+        renderHome();
+        alert("Recording saved to Lectures library!");
       }
     }
 
-    function deleteStudent(idx) {
-      if (confirm("Are you sure you want to remove " + students[idx].name + "?")) {
-        students.splice(idx, 1);
-        saveData();
-        renderAllAdmin();
+    // Chat
+    function renderChat() {
+      const threadsEl = document.getElementById("chatThreads");
+      const items = [{ id: "group", label: "All Students Group" }];
+      if (state.session.role === "admin") {
+        state.students.forEach(s => items.push({ id: s.id, label: s.name }));
+      } else {
+        items.push({ id: state.session.studentId, label: "Javed Sir (Personal)" });
       }
-    }
 
-    function renderFees() {
-      const tbody = document.getElementById("feeTableBody");
-      tbody.innerHTML = students.map((s, idx) => {
-        const due = Math.max(0, Number(s.totalFee) - Number(s.paidFee));
-        const badge = due === 0
-          ? `<span class="badge badge-paid">Paid</span>`
-          : `<span class="badge badge-due">Pending</span>`;
+      threadsEl.innerHTML = items.map(t => `
+        <button class="chat-pill ${activeThread === t.id ? 'active' : ''}" onclick="activeThread='${t.id}'; renderChat();">${t.label}</button>
+      `).join("");
+
+      const msgs = state.chats[activeThread] || [];
+      const box = document.getElementById("messagesBox");
+      box.innerHTML = msgs.map(m => {
+        const isMe = m.from === state.session.name;
         return `
-          <tr>
-            <td><strong>${s.name}</strong><br><span style="font-size:0.8rem;color:var(--muted);">${s.cls}</span></td>
-            <td>₹${s.totalFee}</td>
-            <td>₹${s.paidFee}</td>
-            <td style="color:${due>0?'var(--danger-text)':'var(--success-text)'};font-weight:700;">₹${due}</td>
-            <td>${s.lastPaidDate || "-"}</td>
-            <td>${badge}</td>
-            <td class="row-actions">
-              <button class="btn-success btn-sm" onclick="recordFeePayment(${idx})">+ Payment</button>
-              ${s.phone ? `<button class="btn-wa btn-sm" onclick="sendFeeReminder(${idx})">Remind</button>` : ""}
-            </td>
-          </tr>
+          <div class="msg ${isMe ? 'me' : 'other'}">
+            <div class="msg-meta">${m.from} • ${m.time}</div>
+            <div>${m.text}</div>
+          </div>
         `;
       }).join("");
+      box.scrollTop = box.scrollHeight;
     }
 
-    function recordFeePayment(idx) {
-      const amt = prompt(`Enter payment amount (₹) received from ${students[idx].name}:`);
-      const num = Number(amt);
-      if (amt !== null && !isNaN(num) && num > 0) {
-        students[idx].paidFee = Number(students[idx].paidFee || 0) + num;
-        students[idx].lastPaidDate = todayISO();
-        saveData();
-        renderAllAdmin();
-      }
+    function sendMessage() {
+      const inp = document.getElementById("chatInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      if (!state.chats[activeThread]) state.chats[activeThread] = [];
+      state.chats[activeThread].push({
+        from: state.session.name,
+        text: txt,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      inp.value = "";
+      saveState();
+      renderChat();
     }
 
-    function sendFeeReminder(idx) {
-      const s = students[idx];
-      const due = Math.max(0, Number(s.totalFee) - Number(s.paidFee));
-      const phone = s.phone.replace(/\D/g, "");
-      const fullPhone = phone.length === 10 ? "91" + phone : phone;
-      const msg = `Hello ${s.name}, here is your fee update from Javed Sir's Classes:\nTotal Fee: ₹${s.totalFee}\nPaid: ₹${s.paidFee}\nPending: ₹${due}\nPlease clear the pending amount at your earliest convenience.`;
-      window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, "_blank");
-    }
-
-    function renderAttendance() {
-      const tbody = document.getElementById("attendanceTableBody");
-      tbody.innerHTML = students.map((s, idx) => {
-        const pct = s.totalDays > 0 ? Math.round((s.presentDays / s.totalDays) * 100) : 0;
-        return `
-          <tr>
-            <td><strong>${s.name}</strong><br><span style="font-size:0.8rem;color:var(--muted);">${s.cls}</span></td>
-            <td>${s.totalDays}</td>
-            <td>${s.presentDays}</td>
-            <td><strong>${pct}%</strong></td>
-            <td class="row-actions">
-              <button class="btn-success btn-sm" onclick="markAttendance(${idx}, true)">Present</button>
-              <button class="btn-danger btn-sm" onclick="markAttendance(${idx}, false)">Absent</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function markAttendance(idx, isPresent) {
-      students[idx].totalDays += 1;
-      if (isPresent) students[idx].presentDays += 1;
-      saveData();
-      renderAttendance();
-    }
-
-    function updateClassFilter() {
-      const select = document.getElementById("hwClassFilter");
-      const currentVal = select.value;
-      const classes = [...new Set(students.map(s => s.cls))];
-      select.innerHTML = `<option value="ALL">All Classes</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
-      if (classes.includes(currentVal)) select.value = currentVal;
-    }
-
-    function saveHomeworkToPortals() {
-      latestHomework = document.getElementById("hwMessage").value.trim();
-      saveData();
-      alert("Homework published to all student portals!");
-    }
-
-    function renderHomeworkList() {
-      const filter = document.getElementById("hwClassFilter").value;
-      const list = filter === "ALL" ? students : students.filter(s => s.cls === filter);
-      const tbody = document.getElementById("hwTableBody");
-      tbody.innerHTML = list.map(s => `
-        <tr>
-          <td><strong>${s.name}</strong></td>
-          <td>${s.cls}</td>
-          <td>${s.phone || "-"}</td>
-          <td>
-            ${s.phone
-              ? `<button class="btn-wa btn-sm" onclick="sendHomeworkWA('${s.phone}', '${s.name}')">Send WhatsApp</button>`
-              : `<span style="color:var(--muted);font-size:0.8rem;">No Phone</span>`}
-          </td>
-        </tr>
+    // Lectures
+    function renderLectures() {
+      document.getElementById("lectureCountBadge").textContent = `${state.lectures.length} Videos`;
+      document.getElementById("lecturesList").innerHTML = state.lectures.map(l => `
+        <div class="card">
+          <div class="row">
+            <div>
+              <div style="font-size:14px; font-weight:800;">${l.title}</div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">${l.batch} • ${l.duration} • ${l.date}</div>
+            </div>
+            <button class="btn-soft" onclick="alert('Playing: ${l.title}')">▶ Play</button>
+          </div>
+        </div>
       `).join("");
     }
 
-    function sendHomeworkWA(phone, name) {
-      const hw = document.getElementById("hwMessage").value.trim();
-      if (!hw) { alert("Please write a homework message first."); return; }
-      const clean = phone.replace(/\D/g, "");
-      const fullPhone = clean.length === 10 ? "91" + clean : clean;
-      const msg = `Hello ${name},\n*Javed Sir's Classes - Homework:*\n${hw}`;
-      window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    // Records (Admin editable / Student read-only personal)
+    function renderRecords() {
+      const el = document.getElementById("screenRecords");
+      if (state.session.role === "admin") {
+        el.innerHTML = `<div class="section-title"><span>Student Records (Admin)</span></div>` +
+          state.students.map(s => `
+            <div class="card">
+              <div class="row">
+                <div>
+                  <strong>${s.name}</strong> <span style="font-size:11px; color:var(--text-muted);">(${s.className})</span>
+                  <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">Att: ${s.attendance}% • ₹${s.feeAmount}</div>
+                </div>
+                <span class="badge ${s.feeStatus === 'Paid' ? 'badge-green' : 'badge-rose'}">${s.feeStatus}</span>
+              </div>
+              <div style="font-size:12px; margin:8px 0;">Remark: ${s.remark}</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-soft" onclick="toggleAtt('${s.id}')">${s.presentToday ? 'Mark Absent' : 'Mark Present'}</button>
+                <button class="btn-soft" onclick="toggleFee('${s.id}')">${s.feeStatus === 'Paid' ? 'Mark Due' : 'Mark Paid'}</button>
+                <button class="btn-soft" onclick="editRemark('${s.id}')">Edit Remark</button>
+              </div>
+            </div>
+          `).join("");
+      } else {
+        const me = state.students.find(s => s.id === state.session.studentId) || state.students[0];
+        el.innerHTML = `
+          <div class="section-title"><span>My Academic Record</span></div>
+          <div class="card">
+            <div class="row">
+              <strong>${me.name}</strong>
+              <span class="badge badge-indigo">${me.className}</span>
+            </div>
+            <p style="font-size:13px; margin-top:8px;"><strong>Attendance:</strong> ${me.attendance}% (${me.presentToday ? "Present Today" : "Absent Today"})</p>
+            <p style="font-size:13px; margin-top:6px;"><strong>Fee Status:</strong> <span class="badge ${me.feeStatus === 'Paid' ? 'badge-green' : 'badge-rose'}">${me.feeStatus} (₹${me.feeAmount})</span></p>
+            <p style="font-size:13px; margin-top:6px;"><strong>Teacher's Remark:</strong> "${me.remark}"</p>
+          </div>
+        `;
+      }
     }
 
-    function showStudentDashboard(stu) {
-      document.getElementById("loginSection").classList.add("hidden");
-      document.getElementById("adminSection").classList.add("hidden");
-      document.getElementById("studentSection").classList.remove("hidden");
-      document.getElementById("logoutBtn").classList.remove("hidden");
-      document.getElementById("headerSubtitle").innerText = "Student Portal";
-
-      const due = Math.max(0, Number(stu.totalFee) - Number(stu.paidFee));
-      const pct = stu.totalDays > 0 ? Math.round((stu.presentDays / stu.totalDays) * 100) : 0;
-
-      document.getElementById("stuWelcome").innerText = `Welcome, ${stu.name}!`;
-      document.getElementById("stuMeta").innerText = `Student ID: ${stu.id} • ${stu.cls}`;
-      document.getElementById("stuTotalFee").innerText = "₹" + stu.totalFee;
-      document.getElementById("stuPaidFee").innerText = "₹" + stu.paidFee;
-      document.getElementById("stuDueFee").innerText = "₹" + due;
-      document.getElementById("stuAttendance").innerText = `${pct}% (${stu.presentDays}/${stu.totalDays})`;
-      document.getElementById("stuFeeStatus").innerHTML = due === 0
-        ? `<span class="badge badge-paid">Fully Paid</span>`
-        : `<span class="badge badge-due">Pending ₹${due}</span>`;
-      document.getElementById("stuLastDate").innerText = stu.lastPaidDate || "-";
-      document.getElementById("stuProgress").innerText = stu.progress || "No remarks available yet.";
-      document.getElementById("stuHomework").innerText = latestHomework || "No new homework assigned today.";
+    function toggleAtt(id) {
+      const s = state.students.find(x => x.id === id);
+      s.presentToday = !s.presentToday;
+      s.attendance = Math.min(100, Math.max(0, s.attendance + (s.presentToday ? 1 : -1)));
+      saveState(); renderRecords(); renderHome();
     }
-    window.addEventListener("DOMContentLoaded", () => {
-  const saved = localStorage.getItem("javed_active_user");
-  if (saved) {
-    currentUser = JSON.parse(saved);
-    if (currentUser.role === "admin") {
-      showAdminDashboard();
-    } else if (currentUser.role === "student") {
-      const stu = students.find(s => s.id === currentUser.studentId);
-      if (stu) showStudentDashboard(stu);
+
+    function toggleFee(id) {
+      const s = state.students.find(x => x.id === id);
+      s.feeStatus = s.feeStatus === "Paid" ? "Due" : "Paid";
+      saveState(); renderRecords(); renderHome();
     }
-  }
-});
-    
+
+    function editRemark(id) {
+      const s = state.students.find(x => x.id === id);
+      const next = prompt(`Update remark for ${s.name}:`, s.remark);
+      if (next !== null && next.trim()) {
+        s.remark = next.trim();
+        saveState(); renderRecords();
+      }
+    }
+
+    function openAddStudentModal() {
+      document.getElementById("modalContent").innerHTML = `
+        <h3 style="margin-bottom:12px;">Add New Student</h3>
+        <div class="field"><label>Student Name</label><input id="newStName" placeholder="e.g. Kabir Sen" /></div>
+        <div class="field"><label>Class</label><input id="newStClass" placeholder="e.g. Class 10" /></div>
+        <div class="field"><label>Monthly Fee (₹)</label><input id="newStFee" type="number" value="1500" /></div>
+        <div class="row">
+          <button class="btn-soft" onclick="closeModal()">Cancel</button>
+          <button class="btn-primary" style="width:auto;" onclick="saveNewStudent()">Save Student</button>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function saveNewStudent() {
+      const name = document.getElementById("newStName").value.trim();
+      const className = document.getElementById("newStClass").value.trim() || "Class 10";
+      const feeAmount = Number(document.getElementById("newStFee").value) || 1500;
+      if (!name) return;
+      state.students.push({
+        id: "s" + Date.now(),
+        name, className, attendance: 100, presentToday: true,
+        feeStatus: "Due", feeAmount, remark: "Newly joined."
+      });
+      saveState(); closeModal(); renderHome(); renderRecords(); renderChat();
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    // Init
+    applyTheme();
+    if (state.session) bootApp();
   </script>
 </body>
 </html>
