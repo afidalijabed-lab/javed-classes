@@ -428,7 +428,6 @@
     .badge-indigo { background: rgba(79, 70, 229, 0.16); color: #4f46e5; }
     .badge-amber { background: rgba(245, 158, 11, 0.18); color: #b45309; }
 
-    /* Real Video Player Stage */
     .video-stage {
       background: linear-gradient(160deg, #0f172a, #1e1b4b);
       color: #fff;
@@ -531,7 +530,6 @@
       outline: none;
     }
 
-    /* Floating Raised Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: calc(18px + env(safe-area-inset-bottom, 12px));
@@ -648,10 +646,8 @@
           </div>
         </header>
 
-        <!-- HOME + NOTICE BOARD -->
         <main id="screenHome" class="screen active"></main>
 
-        <!-- LIVE VIDEO CALL + REAL RECORDING -->
         <main id="screenLive" class="screen">
           <div class="video-stage">
             <div class="rec-bar">
@@ -687,10 +683,8 @@
           </div>
         </main>
 
-        <!-- HOMEWORK & RESULTS (CLASS 5 TO 10) -->
         <main id="screenStudy" class="screen"></main>
 
-        <!-- CHAT -->
         <main id="screenChat" class="screen">
           <div class="chat-list" id="chatThreads"></div>
           <div class="messages-box" id="messagesBox"></div>
@@ -700,7 +694,6 @@
           </div>
         </main>
 
-        <!-- RECORDED LECTURES -->
         <main id="screenLectures" class="screen">
           <div class="section-title">
             <span>Recorded Lectures</span>
@@ -709,7 +702,6 @@
           <div id="lecturesList"></div>
         </main>
 
-        <!-- RECORDS -->
         <main id="screenRecords" class="screen"></main>
 
         <nav class="bottom-nav">
@@ -748,8 +740,8 @@
     const db = getDatabase(app);
     const dataRef = ref(db, "javedClassesData");
 
-    const LOCAL_KEY = "javed_classes_session_v8";
-    const CACHE_KEY = "javed_classes_cache_v8";
+    const LOCAL_KEY = "javed_classes_session_v9";
+    const CACHE_KEY = "javed_classes_cache_v9";
     const VIDEO_STORE_KEY = "javed_classes_local_videos_v2";
 
     const DEFAULT_CLOUD = {
@@ -904,7 +896,8 @@
           s => (s.loginId || "").toLowerCase() === user.toLowerCase() && (s.password || "") === pass
         );
         if (!found) { err.textContent = "Invalid Student Login ID or Password."; return; }
-        localPrefs.session = { role: "student", name: found.name, studentId: found.id };
+        localPrefs.session = { role: "student", name: found.name, studentId: found.id, className: found.className };
+        studyClass = found.className;
       }
       localPrefs.activeTab = "Home";
       saveLocalPrefs();
@@ -990,7 +983,7 @@
           <div class="hero-banner">
             <div>
               <h2>Welcome, Javed Sir 👋</h2>
-              <p>Live Video Call, Notices, Homework &amp; Results (Class 5–10).</p>
+              <p>Live Video Call, Notices, Homework &amp; Results (Class 5–12).</p>
             </div>
             <div style="font-size:36px;">🎓</div>
           </div>
@@ -1115,7 +1108,7 @@
       saveCloudData(); renderHome();
     };
 
-    // REAL CAMERA & VIDEO RECORDING
+    // FIXED CAMERA & VIDEO RECORDING (with graceful fallback for mobile/WebView)
     function updateLiveRoomUI() {
       const info = document.getElementById("liveBroadcastInfo");
       const btn = document.getElementById("liveToggleBtn");
@@ -1141,23 +1134,44 @@
     };
 
     window.startCamera = async function () {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("Camera is not supported in this browser/WebView. Please open in Chrome or allow camera in app settings.");
+        return;
+      }
+
+      const vid = document.getElementById("localVideo");
+      let stream = null;
+
       try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          alert("Camera is not supported in this browser/WebView.");
+        // Attempt front camera + audio
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user" },
+          audio: true
+        });
+      } catch (e1) {
+        try {
+          // Fallback: video only (in case mic permission is blocked)
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        } catch (e2) {
+          alert("Camera permission denied or busy. Please allow Camera & Mic in Chrome/Phone Settings > Apps.");
           return;
         }
-        mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        document.getElementById("localVideo").srcObject = mediaStream;
-        micOn = true; camOn = true;
-        document.getElementById("camOverlayLabel").textContent = `${localPrefs.session.name} (You)`;
-        document.getElementById("startCamBtn").style.display = "none";
-        document.getElementById("stopCamBtn").style.display = "inline-block";
-        document.getElementById("micBtn").textContent = "🎤 Mic On";
-        document.getElementById("camBtn").textContent = "📷 Cam On";
-        updateLiveRoomUI();
-      } catch (err) {
-        alert("Camera/Mic permission denied or unavailable. Please allow permissions in Phone Settings > Apps.");
       }
+
+      mediaStream = stream;
+      vid.srcObject = stream;
+      vid.setAttribute("playsinline", "true");
+      vid.muted = true;
+      try { await vid.play(); } catch (e) { /* autoplay handled */ }
+
+      micOn = stream.getAudioTracks().length > 0;
+      camOn = stream.getVideoTracks().length > 0;
+      document.getElementById("camOverlayLabel").textContent = `${localPrefs.session.name} (You)`;
+      document.getElementById("startCamBtn").style.display = "none";
+      document.getElementById("stopCamBtn").style.display = "inline-block";
+      document.getElementById("micBtn").textContent = micOn ? "🎤 Mic On" : "🔇 No Mic";
+      document.getElementById("camBtn").textContent = camOn ? "📷 Cam On" : "🚫 Cam Off";
+      updateLiveRoomUI();
     };
 
     window.stopCamera = function () {
@@ -1179,8 +1193,10 @@
 
     window.toggleMic = function () {
       if (!mediaStream) return alert("Start camera first!");
+      const tracks = mediaStream.getAudioTracks();
+      if (tracks.length === 0) return alert("Microphone not available.");
       micOn = !micOn;
-      mediaStream.getAudioTracks().forEach(t => t.enabled = micOn);
+      tracks.forEach(t => t.enabled = micOn);
       const b = document.getElementById("micBtn");
       b.textContent = micOn ? "🎤 Mic On" : "🔇 Muted";
       b.classList.toggle("active", micOn);
@@ -1188,8 +1204,10 @@
 
     window.toggleCam = function () {
       if (!mediaStream) return alert("Start camera first!");
+      const tracks = mediaStream.getVideoTracks();
+      if (tracks.length === 0) return alert("Camera track not available.");
       camOn = !camOn;
-      mediaStream.getVideoTracks().forEach(t => t.enabled = camOn);
+      tracks.forEach(t => t.enabled = camOn);
       const b = document.getElementById("camBtn");
       b.textContent = camOn ? "📷 Cam On" : "🚫 Cam Off";
       b.classList.toggle("active", camOn);
@@ -1305,21 +1323,30 @@
       saveLocalVideos(); saveCloudData(); renderLectures(); renderHome();
     };
 
-    // CLASS 5–10 HOMEWORK & RESULTS
+    // CLASS 5–12 HOMEWORK & RESULTS (Students ONLY see their own class!)
     window.setStudyClass = function (cls) { studyClass = cls; renderStudy(); };
     window.setStudyTab = function (tab) { studyTab = tab; renderStudy(); };
 
     function renderStudy() {
       const el = document.getElementById("screenStudy");
       if (!localPrefs.session) return;
-      const classes = ["Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10"];
+      const classes = ["Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10", "Class 11", "Class 12"];
       const isAdmin = localPrefs.session.role === "admin";
-      const hwList = cloudData.homework.filter(h => h.className === studyClass);
-      const resList = cloudData.results.filter(r => r.className === studyClass);
+
+      let activeClass = studyClass;
+      let studentMe = null;
+
+      if (!isAdmin) {
+        studentMe = cloudData.students.find(s => s.id === localPrefs.session.studentId);
+        activeClass = studentMe ? studentMe.className : (localPrefs.session.className || "Class 10");
+      }
+
+      const hwList = cloudData.homework.filter(h => (h.className || "").toLowerCase() === activeClass.toLowerCase());
+      const resList = cloudData.results.filter(r => (r.className || "").toLowerCase() === activeClass.toLowerCase());
 
       const contentHTML = studyTab === "homework"
         ? (hwList.length === 0
-            ? `<div class="empty-state"><h3>No Homework for ${studyClass}</h3><p>${isAdmin ? 'Tap "+ Add Homework" to assign work for this class.' : 'Javed Sir has not posted homework for this class yet.'}</p></div>`
+            ? `<div class="empty-state"><h3>No Homework for ${activeClass}</h3><p>${isAdmin ? 'Tap "+ Add Homework" to assign work for this class.' : 'Javed Sir has not posted homework for your class yet.'}</p></div>`
             : hwList.map(h => `
                 <div class="card">
                   <div class="row"><strong style="font-size:14px;">${h.subject}</strong><span class="badge badge-indigo">${h.dueDate || h.date}</span></div>
@@ -1328,7 +1355,7 @@
                 </div>
               `).join(""))
         : (resList.length === 0
-            ? `<div class="empty-state"><h3>No Results for ${studyClass}</h3><p>${isAdmin ? 'Tap "+ Add Result" to publish marks for this class.' : 'No test results uploaded for this class yet.'}</p></div>`
+            ? `<div class="empty-state"><h3>No Results for ${activeClass}</h3><p>${isAdmin ? 'Tap "+ Add Result" to publish marks for this class.' : 'No test results uploaded for your class yet.'}</p></div>`
             : resList.map(r => `
                 <div class="card">
                   <div class="row">
@@ -1341,12 +1368,14 @@
 
       el.innerHTML = `
         <div class="section-title">
-          <span>Homework &amp; Results</span>
+          <span>${isAdmin ? 'Homework &amp; Results' : `${activeClass} • Study`}</span>
           ${isAdmin
             ? `<button class="btn-primary" style="width:auto; padding:7px 12px; font-size:11.5px;" onclick="${studyTab === 'homework' ? 'openHomeworkModal()' : 'openResultModal()'}">${studyTab === 'homework' ? '+ Add Homework' : '+ Add Result'}</button>`
-            : ""}
+            : `<span class="badge badge-indigo">${activeClass}</span>`}
         </div>
-        <div class="filter-chips">${classes.map(c => `<button type="button" class="filter-chip ${studyClass === c ? 'active' : ''}" onclick="setStudyClass('${c}')">${c}</button>`).join("")}</div>
+        ${isAdmin
+          ? `<div class="filter-chips">${classes.map(c => `<button type="button" class="filter-chip ${studyClass === c ? 'active' : ''}" onclick="setStudyClass('${c}')">${c}</button>`).join("")}</div>`
+          : ""}
         <div class="role-tabs">
           <button class="role-tab ${studyTab === 'homework' ? 'active' : ''}" onclick="setStudyTab('homework')">📝 Homework (${hwList.length})</button>
           <button class="role-tab ${studyTab === 'results' ? 'active' : ''}" onclick="setStudyTab('results')">🏆 Results (${resList.length})</button>
@@ -1411,7 +1440,6 @@
       saveCloudData(); renderStudy();
     };
 
-    // CHAT
     window.setActiveThread = function (threadId) { activeThread = threadId; renderChat(); };
 
     function renderChat() {
@@ -1445,7 +1473,6 @@
       inp.value = ""; saveCloudData(); renderChat();
     };
 
-    // RECORDS
     window.toggleShowPass = function (id) { visiblePasswords[id] = !visiblePasswords[id]; renderRecords(); };
 
     function renderRecords() {
@@ -1529,7 +1556,11 @@
         <h3 style="margin-bottom:14px;">${st ? 'Edit Student' : 'Add New Student'}</h3>
         <div class="field"><label>Full Name *</label><input id="stName" value="${st ? st.name : ''}" /></div>
         <div class="two-col">
-          <div class="field"><label>Class</label><input id="stClass" value="${st ? st.className : 'Class 10'}" /></div>
+          <div class="field"><label>Class</label>
+            <select id="stClass">
+              ${["Class 5","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12"].map(c => `<option value="${c}" ${st && st.className === c ? 'selected' : (!st && c === 'Class 10' ? 'selected' : '')}>${c}</option>`).join("")}
+            </select>
+          </div>
           <div class="field"><label>Monthly Fee (₹)</label><input id="stFee" type="number" value="${st ? st.feeAmount : 1500}" /></div>
         </div>
         <div class="two-col">
@@ -1545,7 +1576,7 @@
 
     window.saveStudent = function (editId) {
       const name = document.getElementById("stName").value.trim();
-      const className = document.getElementById("stClass").value.trim() || "Class 10";
+      const className = document.getElementById("stClass").value;
       const feeAmount = Number(document.getElementById("stFee").value) || 0;
       const loginId = document.getElementById("stLoginId").value.trim();
       const password = document.getElementById("stPass").value.trim();
