@@ -63,7 +63,6 @@
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* Repeating diagonal "J Classes" watermark */
     .app-shell::before {
       content: "";
       position: fixed;
@@ -120,6 +119,7 @@
       display: grid;
       place-items: center;
       box-shadow: 0 6px 14px rgba(236, 72, 153, 0.35);
+      flex-shrink: 0;
     }
 
     .brand-title {
@@ -166,10 +166,10 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
-    /* Screens: Extra bottom padding so nothing hides behind floating nav */
+    /* Screens */
     .screen {
       padding: 16px;
-      padding-bottom: calc(130px + env(safe-area-inset-bottom, 16px));
+      padding-bottom: calc(135px + env(safe-area-inset-bottom, 16px));
       display: none;
     }
 
@@ -243,25 +243,25 @@
     }
 
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .field label {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       color: var(--text-muted);
     }
 
     .field input, .field select, .field textarea {
       width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
       border: 1.5px solid var(--border);
       background: var(--bg-main);
       color: var(--text-main);
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
     }
 
@@ -269,10 +269,16 @@
       border-color: var(--primary);
     }
 
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
     .btn-primary {
       width: 100%;
       border: none;
-      border-radius: 13px;
+      border-radius: 12px;
       padding: 12px 16px;
       background: linear-gradient(135deg, #4f46e5, #ec4899);
       color: #fff;
@@ -287,24 +293,35 @@
       background: var(--bg-soft);
       color: var(--text-main);
       border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 12px;
+      padding: 7px 11px;
+      font-size: 11.5px;
       font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-edit {
+      border: none;
+      background: rgba(14, 165, 233, 0.16);
+      color: #0284c7;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
       cursor: pointer;
     }
 
     .btn-danger {
       border: none;
-      background: rgba(244, 63, 94, 0.14);
+      background: rgba(244, 63, 94, 0.15);
       color: #e11d48;
       border-radius: 10px;
-      padding: 8px 11px;
-      font-size: 12px;
+      padding: 7px 11px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    /* Banner & Colorful Gradient Stats */
+    /* Banner & Stats */
     .hero-banner {
       background: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899);
       color: #fff;
@@ -318,17 +335,8 @@
       gap: 12px;
     }
 
-    .hero-banner h2 {
-      font-size: 19px;
-      font-weight: 900;
-    }
-
-    .hero-banner p {
-      font-size: 12px;
-      opacity: 0.94;
-      margin-top: 4px;
-      line-height: 1.4;
-    }
+    .hero-banner h2 { font-size: 19px; font-weight: 900; }
+    .hero-banner p { font-size: 12px; opacity: 0.94; margin-top: 4px; line-height: 1.4; }
 
     .stats-grid {
       display: grid;
@@ -351,33 +359,18 @@
     .grad-amber { background: linear-gradient(135deg, #d97706, #f59e0b); }
     .grad-purple { background: linear-gradient(135deg, #7c3aed, #a855f7); }
 
-    .stat-label {
-      font-size: 10.5px;
-      opacity: 0.9;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
-
-    .stat-value {
-      font-size: 22px;
-      font-weight: 900;
-      margin-top: 5px;
-    }
-
-    .stat-sub {
-      font-size: 11px;
-      margin-top: 3px;
-      opacity: 0.92;
-      font-weight: 600;
-    }
+    .stat-label { font-size: 10.5px; opacity: 0.9; font-weight: 800; letter-spacing: 0.3px; }
+    .stat-value { font-size: 22px; font-weight: 900; margin-top: 5px; }
+    .stat-sub { font-size: 11px; margin-top: 3px; opacity: 0.92; font-weight: 600; }
 
     .section-title {
       font-size: 14px;
       font-weight: 900;
-      margin: 14px 0 10px;
+      margin: 10px 0 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
 
     .quick-grid {
@@ -411,11 +404,7 @@
       color: #fff;
     }
 
-    .quick-tile span {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
+    .quick-tile span { font-size: 11.5px; font-weight: 800; color: var(--text-main); }
 
     .card {
       background: var(--bg-card);
@@ -424,6 +413,26 @@
       padding: 14px;
       margin-bottom: 12px;
       box-shadow: var(--shadow);
+    }
+
+    .cred-box {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 10px;
     }
 
     .empty-state {
@@ -435,16 +444,8 @@
       color: var(--text-muted);
     }
 
-    .empty-state h3 {
-      color: var(--text-main);
-      margin-top: 8px;
-      font-size: 15px;
-    }
-
-    .empty-state p {
-      font-size: 12.5px;
-      margin: 6px 0 14px;
-    }
+    .empty-state h3 { color: var(--text-main); margin-top: 8px; font-size: 15px; }
+    .empty-state p { font-size: 12.5px; margin: 6px 0 14px; }
 
     .row {
       display: flex;
@@ -458,13 +459,14 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     .badge-green { background: rgba(16, 185, 129, 0.16); color: #059669; }
     .badge-rose { background: rgba(244, 63, 94, 0.16); color: #e11d48; }
     .badge-indigo { background: rgba(79, 70, 229, 0.16); color: #4f46e5; }
 
-    /* Live Class Video Grid */
+    /* Live Video */
     .video-stage {
       background: linear-gradient(160deg, #0f172a, #1e1b4b);
       color: #fff;
@@ -506,11 +508,7 @@
       50% { opacity: 0.3; }
     }
 
-    .video-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .tile-cam {
       background: rgba(30, 41, 59, 0.9);
@@ -554,13 +552,7 @@
     .ctrl-btn.active { background: #10b981; }
 
     /* Chat */
-    .chat-list {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-    }
+    .chat-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
 
     .chat-pill {
       white-space: nowrap;
@@ -593,40 +585,12 @@
       margin-bottom: 10px;
     }
 
-    .msg {
-      max-width: 82%;
-      padding: 9px 12px;
-      border-radius: 14px;
-      font-size: 13px;
-      line-height: 1.4;
-    }
+    .msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.4; }
+    .msg.me { align-self: flex-end; background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; border-bottom-right-radius: 4px; }
+    .msg.other { align-self: flex-start; background: var(--bg-soft); color: var(--text-main); border-bottom-left-radius: 4px; }
+    .msg-meta { font-size: 10px; opacity: 0.78; margin-bottom: 2px; font-weight: 700; }
 
-    .msg.me {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #4f46e5, #6366f1);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg.other {
-      align-self: flex-start;
-      background: var(--bg-soft);
-      color: var(--text-main);
-      border-bottom-left-radius: 4px;
-    }
-
-    .msg-meta {
-      font-size: 10px;
-      opacity: 0.78;
-      margin-bottom: 2px;
-      font-weight: 700;
-    }
-
-    .chat-input-row {
-      display: flex;
-      gap: 8px;
-    }
-
+    .chat-input-row { display: flex; gap: 8px; }
     .chat-input-row input {
       flex: 1;
       padding: 11px 13px;
@@ -637,10 +601,10 @@
       outline: none;
     }
 
-    /* FLOATING RAISED BOTTOM NAV (Stays clearly above Android Back/Home bar) */
+    /* Floating Raised Bottom Nav */
     .bottom-nav {
       position: fixed;
-      bottom: calc(16px + env(safe-area-inset-bottom, 12px));
+      bottom: calc(18px + env(safe-area-inset-bottom, 12px));
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 24px);
@@ -667,11 +631,11 @@
       align-items: center;
       gap: 3px;
       cursor: pointer;
-      padding: 4px 2px;
+      padding: 5px 2px;
       border-radius: 12px;
     }
 
-    .nav-btn .ico { font-size: 19px; }
+    .nav-btn .ico { font-size: 18px; }
 
     .nav-btn.active {
       color: #fff;
@@ -683,7 +647,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.68);
       display: none;
       place-items: center;
       z-index: 60;
@@ -694,7 +658,9 @@
 
     .modal-box {
       width: 100%;
-      max-width: 390px;
+      max-width: 396px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--bg-card);
       color: var(--text-main);
       border: 1px solid var(--border);
@@ -727,11 +693,11 @@
 
           <div class="field">
             <label id="loginUserLabel">Admin Username / Phone</label>
-            <input type="text" id="loginUser" placeholder="Enter username" />
+            <input type="text" id="loginUser" placeholder="Enter Login ID" />
           </div>
           <div class="field">
             <label>Password</label>
-            <input type="password" id="loginPass" placeholder="Enter password" />
+            <input type="password" id="loginPass" placeholder="Enter Password" />
           </div>
           <button class="btn-primary" onclick="doLogin()">Sign In</button>
           <p id="loginErr" style="color:#e11d48; font-size:12px; text-align:center; margin-top:10px; font-weight:700;"></p>
@@ -754,10 +720,8 @@
           </div>
         </header>
 
-        <!-- HOME TAB -->
         <main id="screenHome" class="screen active"></main>
 
-        <!-- LIVE VIDEO TAB -->
         <main id="screenLive" class="screen">
           <div class="video-stage">
             <div class="rec-bar">
@@ -779,12 +743,11 @@
               <button class="btn-soft" onclick="addNextStudentToCall()">+ Add Student</button>
             </div>
             <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">
-              Add any student you've registered into the live video call and record lectures straight to your library.
+              Add registered students into the live video call and record lectures directly to your library.
             </p>
           </div>
         </main>
 
-        <!-- CHAT TAB -->
         <main id="screenChat" class="screen">
           <div class="chat-list" id="chatThreads"></div>
           <div class="messages-box" id="messagesBox"></div>
@@ -794,7 +757,6 @@
           </div>
         </main>
 
-        <!-- LECTURES TAB -->
         <main id="screenLectures" class="screen">
           <div class="section-title">
             <span>Recorded Lectures</span>
@@ -803,10 +765,8 @@
           <div id="lecturesList"></div>
         </main>
 
-        <!-- RECORDS TAB -->
         <main id="screenRecords" class="screen"></main>
 
-        <!-- FLOATING RAISED BOTTOM NAV -->
         <nav class="bottom-nav">
           <button class="nav-btn active" data-screen="Home" onclick="switchTab('Home', this)"><span class="ico">🏠</span><span>Home</span></button>
           <button class="nav-btn" data-screen="Live" onclick="switchTab('Live', this)"><span class="ico">📹</span><span>Live</span></button>
@@ -824,7 +784,6 @@
   </div>
 
   <script>
-    // NO pre-added dummy students — only Admin adds them!
     const DEFAULT_STATE = {
       theme: "light",
       session: null,
@@ -838,12 +797,13 @@
       }
     };
 
-    const STORAGE_KEY = "javed_classes_app_v3_clean";
+    const STORAGE_KEY = "javed_classes_app_v4";
     let state = loadState();
     let selectedLoginRole = "admin";
     let activeThread = "group";
     let liveParticipants = ["Javed Sir"];
     let micOn = true, camOn = true, recording = false, recSeconds = 0, recInterval = null;
+    let visiblePasswords = {};
 
     function loadState() {
       try {
@@ -860,7 +820,6 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // Theme
     function applyTheme() {
       document.documentElement.setAttribute("data-theme", state.theme);
       const icon = state.theme === "dark" ? "☀️" : "🌙";
@@ -874,12 +833,11 @@
       saveState();
     }
 
-    // Login
     function selectRole(role) {
       selectedLoginRole = role;
       document.getElementById("tabAdmin").classList.toggle("active", role === "admin");
       document.getElementById("tabStudent").classList.toggle("active", role === "student");
-      document.getElementById("loginUserLabel").textContent = role === "admin" ? "Admin Username / Phone" : "Student Name (Added by Admin)";
+      document.getElementById("loginUserLabel").textContent = role === "admin" ? "Admin Username / Phone" : "Student Login ID";
       document.getElementById("loginErr").textContent = "";
     }
 
@@ -889,7 +847,7 @@
       const err = document.getElementById("loginErr");
 
       if (!user || !pass) {
-        err.textContent = "Please enter both username and password.";
+        err.textContent = "Please enter both Login ID and Password.";
         return;
       }
 
@@ -897,12 +855,14 @@
         state.session = { role: "admin", name: "Javed Sir", studentId: null };
       } else {
         if (state.students.length === 0) {
-          err.textContent = "No students added yet. Please ask Javed Sir to add your profile first.";
+          err.textContent = "No students added yet. Ask Javed Sir to create your ID & Password.";
           return;
         }
-        const found = state.students.find(s => s.name.toLowerCase() === user.toLowerCase() || s.name.toLowerCase().includes(user.toLowerCase()));
+        const found = state.students.find(
+          s => (s.loginId || "").toLowerCase() === user.toLowerCase() && (s.password || "") === pass
+        );
         if (!found) {
-          err.textContent = "Student not found. Check your name with Javed Sir.";
+          err.textContent = "Invalid Student Login ID or Password.";
           return;
         }
         state.session = { role: "student", name: found.name, studentId: found.id };
@@ -919,6 +879,7 @@
       saveState();
       document.getElementById("appView").style.display = "none";
       document.getElementById("loginView").style.display = "flex";
+      document.getElementById("loginPass").value = "";
     }
 
     function bootApp() {
@@ -948,7 +909,6 @@
       else document.querySelector(`.nav-btn[data-screen="${name}"]`)?.classList.add("active");
     }
 
-    // Home Dashboard
     function renderHome() {
       const box = document.getElementById("screenHome");
       if (state.session.role === "admin") {
@@ -962,7 +922,7 @@
           <div class="hero-banner">
             <div>
               <h2>Welcome, Javed Sir 👋</h2>
-              <p>Manage live classes, your students, fees & group chats easily.</p>
+              <p>Add students with ID & Password, track fees, attendance & live classes.</p>
             </div>
             <div style="font-size:36px;">🎓</div>
           </div>
@@ -992,8 +952,11 @@
 
           <div class="section-title">Quick Admin Actions</div>
           <div class="quick-grid">
-            <div class="quick-tile" onclick="openAddStudentModal()">
+            <div class="quick-tile" onclick="openStudentModal()">
               <div class="quick-icon grad-purple">➕</div><span>Add Student</span>
+            </div>
+            <div class="quick-tile" onclick="switchTab('Records')">
+              <div class="quick-icon grad-indigo">🆔</div><span>Manage IDs</span>
             </div>
             <div class="quick-tile" onclick="switchTab('Live')">
               <div class="quick-icon grad-rose">📹</div><span>Start Live</span>
@@ -1005,10 +968,7 @@
               <div class="quick-icon grad-emerald">✅</span><span>Attendance</span>
             </div>
             <div class="quick-tile" onclick="switchTab('Records')">
-              <div class="quick-icon grad-amber">💰</span><span>Fees Due</span>
-            </div>
-            <div class="quick-tile" onclick="switchTab('Lectures')">
-              <div class="quick-icon grad-indigo">🎬</span><span>Lectures</span>
+              <div class="quick-icon grad-amber">💰</div><span>Fees Due</span>
             </div>
           </div>
         `;
@@ -1019,7 +979,7 @@
           <div class="hero-banner" style="background:linear-gradient(135deg,#0284c7,#10b981);">
             <div>
               <h2>Hello, ${me.name} 👋</h2>
-              <p>${me.className} • Keep learning with Javed Sir</p>
+              <p>${me.className} • ID: ${me.loginId}</p>
             </div>
             <div style="font-size:36px;">📚</div>
           </div>
@@ -1065,7 +1025,6 @@
       }
     }
 
-    // Live Class
     function renderLiveGrid() {
       const grid = document.getElementById("videoGrid");
       document.getElementById("liveCount").textContent = liveParticipants.length;
@@ -1078,10 +1037,7 @@
     }
 
     function addNextStudentToCall() {
-      if (state.students.length === 0) {
-        alert("No students added yet. Please add a student first!");
-        return;
-      }
+      if (state.students.length === 0) return alert("No students added yet. Please add a student first!");
       const candidate = state.students.find(s => !liveParticipants.includes(s.name));
       if (!candidate) return alert("All added students are already in the live call!");
       liveParticipants.push(candidate.name);
@@ -1102,9 +1058,7 @@
       b.classList.toggle("active", camOn);
     }
 
-    function raiseHand() {
-      alert(`${state.session.name} raised their hand ✋`);
-    }
+    function raiseHand() { alert(`${state.session.name} raised their hand ✋`); }
 
     function toggleRecord() {
       const btn = document.getElementById("recBtn");
@@ -1142,7 +1096,6 @@
       }
     }
 
-    // Chat
     function renderChat() {
       const threadsEl = document.getElementById("chatThreads");
       const items = [{ id: "group", label: "All Students Group" }];
@@ -1158,19 +1111,14 @@
 
       const msgs = state.chats[activeThread] || [];
       const box = document.getElementById("messagesBox");
-      if (msgs.length === 0) {
-        box.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12px; margin-top:40px;">No messages yet. Start the conversation!</div>`;
-      } else {
-        box.innerHTML = msgs.map(m => {
-          const isMe = m.from === state.session.name;
-          return `
-            <div class="msg ${isMe ? 'me' : 'other'}">
+      box.innerHTML = msgs.length === 0
+        ? `<div style="text-align:center; color:var(--text-muted); font-size:12px; margin-top:40px;">No messages yet. Start the conversation!</div>`
+        : msgs.map(m => `
+            <div class="msg ${m.from === state.session.name ? 'me' : 'other'}">
               <div class="msg-meta">${m.from} • ${m.time}</div>
               <div>${m.text}</div>
             </div>
-          `;
-        }).join("");
-      }
+          `).join("");
       box.scrollTop = box.scrollHeight;
     }
 
@@ -1189,7 +1137,6 @@
       renderChat();
     }
 
-    // Lectures
     function renderLectures() {
       document.getElementById("lectureCountBadge").textContent = `${state.lectures.length} Videos`;
       const box = document.getElementById("lecturesList");
@@ -1216,14 +1163,18 @@
       `).join("");
     }
 
-    // Records (Admin editable / Student read-only personal)
+    function toggleShowPass(id) {
+      visiblePasswords[id] = !visiblePasswords[id];
+      renderRecords();
+    }
+
     function renderRecords() {
       const el = document.getElementById("screenRecords");
       if (state.session.role === "admin") {
         const header = `
           <div class="section-title">
-            <span>Student Records (${state.students.length})</span>
-            <button class="btn-primary" style="width:auto; padding:7px 14px; font-size:12px;" onclick="openAddStudentModal()">+ Add Student</button>
+            <span>Students (${state.students.length})</span>
+            <button class="btn-primary" style="width:auto; padding:8px 14px; font-size:12px;" onclick="openStudentModal()">+ Add Student</button>
           </div>
         `;
         if (state.students.length === 0) {
@@ -1231,30 +1182,43 @@
             <div class="empty-state">
               <div style="font-size:36px;">🧑‍🎓</div>
               <h3>No Students Added Yet</h3>
-              <p>Only students you add will appear here for attendance, fees, chat, and live classes.</p>
-              <button class="btn-primary" style="width:auto;" onclick="openAddStudentModal()">+ Add First Student</button>
+              <p>Add students with their own Login ID & Password so they can sign in and access their dashboard.</p>
+              <button class="btn-primary" style="width:auto;" onclick="openStudentModal()">+ Add First Student</button>
             </div>
           `;
           return;
         }
-        el.innerHTML = header + state.students.map(s => `
-          <div class="card">
-            <div class="row">
-              <div>
-                <strong>${s.name}</strong> <span style="font-size:11px; color:var(--text-muted);">(${s.className})</span>
-                <div style="font-size:12px; color:var(--text-muted); margin-top:3px;">Att: ${s.attendance}% • ₹${s.feeAmount}</div>
+        el.innerHTML = header + state.students.map(s => {
+          const isShown = !!visiblePasswords[s.id];
+          return `
+            <div class="card">
+              <div class="row">
+                <div>
+                  <strong style="font-size:15px;">${s.name}</strong>
+                  <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">${s.className} • Att: ${s.attendance}% • ₹${s.feeAmount}</div>
+                </div>
+                <span class="badge ${s.feeStatus === 'Paid' ? 'badge-green' : 'badge-rose'}">${s.feeStatus}</span>
               </div>
-              <span class="badge ${s.feeStatus === 'Paid' ? 'badge-green' : 'badge-rose'}">${s.feeStatus}</span>
+
+              <div class="cred-box">
+                <div>
+                  <div><strong>ID:</strong> ${s.loginId || '—'}</div>
+                  <div><strong>Pass:</strong> ${isShown ? (s.password || '—') : '••••••'}</div>
+                </div>
+                <button class="btn-soft" onclick="toggleShowPass('${s.id}')">${isShown ? 'Hide' : 'Show'}</button>
+              </div>
+
+              <div style="font-size:12px; color:var(--text-muted); margin-top:8px;"><strong>Remark:</strong> ${s.remark}</div>
+
+              <div class="action-row">
+                <button class="btn-soft" onclick="toggleAtt('${s.id}')">${s.presentToday ? 'Mark Absent' : 'Mark Present'}</button>
+                <button class="btn-soft" onclick="toggleFee('${s.id}')">${s.feeStatus === 'Paid' ? 'Mark Due' : 'Mark Paid'}</button>
+                <button class="btn-edit" onclick="openStudentModal('${s.id}')">✏️ Edit</button>
+                <button class="btn-danger" onclick="deleteStudent('${s.id}')">🗑 Delete</button>
+              </div>
             </div>
-            <div style="font-size:12px; margin:8px 0;">Remark: ${s.remark}</div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn-soft" onclick="toggleAtt('${s.id}')">${s.presentToday ? 'Mark Absent' : 'Mark Present'}</button>
-              <button class="btn-soft" onclick="toggleFee('${s.id}')">${s.feeStatus === 'Paid' ? 'Mark Due' : 'Mark Paid'}</button>
-              <button class="btn-soft" onclick="editRemark('${s.id}')">Edit Remark</button>
-              <button class="btn-danger" onclick="deleteStudent('${s.id}')">Delete</button>
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       } else {
         const me = state.students.find(s => s.id === state.session.studentId);
         if (!me) return;
@@ -1265,7 +1229,8 @@
               <strong>${me.name}</strong>
               <span class="badge badge-indigo">${me.className}</span>
             </div>
-            <p style="font-size:13px; margin-top:8px;"><strong>Attendance:</strong> ${me.attendance}% (${me.presentToday ? "Present Today" : "Absent Today"})</p>
+            <p style="font-size:13px; margin-top:8px;"><strong>Login ID:</strong> ${me.loginId}</p>
+            <p style="font-size:13px; margin-top:6px;"><strong>Attendance:</strong> ${me.attendance}% (${me.presentToday ? "Present Today" : "Absent Today"})</p>
             <p style="font-size:13px; margin-top:6px;"><strong>Fee Status:</strong> <span class="badge ${me.feeStatus === 'Paid' ? 'badge-green' : 'badge-rose'}">${me.feeStatus} (₹${me.feeAmount})</span></p>
             <p style="font-size:13px; margin-top:6px;"><strong>Teacher's Remark:</strong> "${me.remark}"</p>
           </div>
@@ -1286,56 +1251,115 @@
       saveState(); renderRecords(); renderHome();
     }
 
-    function editRemark(id) {
-      const s = state.students.find(x => x.id === id);
-      const next = prompt(`Update remark for ${s.name}:`, s.remark);
-      if (next !== null && next.trim()) {
-        s.remark = next.trim();
-        saveState(); renderRecords();
-      }
-    }
-
     function deleteStudent(id) {
       const s = state.students.find(x => x.id === id);
       if (!s) return;
-      if (!confirm(`Remove ${s.name} from your student list?`)) return;
+      if (!confirm(`Delete ${s.name}? This will remove their login ID and records.`)) return;
       state.students = state.students.filter(x => x.id !== id);
       liveParticipants = liveParticipants.filter(n => n !== s.name);
       saveState(); renderRecords(); renderHome(); renderChat(); renderLiveGrid();
     }
 
-    function openAddStudentModal() {
+    // Unified Add / Edit Student Modal (with Login ID & Password)
+    function openStudentModal(editId = null) {
+      const st = editId ? state.students.find(s => s.id === editId) : null;
       document.getElementById("modalContent").innerHTML = `
-        <h3 style="margin-bottom:12px;">Add New Student</h3>
-        <div class="field"><label>Student Name</label><input id="newStName" placeholder="Enter student name" /></div>
-        <div class="field"><label>Class / Batch</label><input id="newStClass" placeholder="e.g. Class 10" /></div>
-        <div class="field"><label>Monthly Fee (₹)</label><input id="newStFee" type="number" value="1500" /></div>
-        <div class="row">
+        <h3 style="margin-bottom:14px;">${st ? 'Edit Student Details' : 'Add New Student'}</h3>
+        <div class="field">
+          <label>Student Full Name *</label>
+          <input id="stName" value="${st ? st.name : ''}" placeholder="e.g. Kabir Sen" />
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Class / Batch</label>
+            <input id="stClass" value="${st ? st.className : ''}" placeholder="e.g. Class 10" />
+          </div>
+          <div class="field">
+            <label>Monthly Fee (₹)</label>
+            <input id="stFee" type="number" value="${st ? st.feeAmount : 1500}" />
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Student Login ID *</label>
+            <input id="stLoginId" value="${st ? (st.loginId || '') : ''}" placeholder="e.g. kabir10" />
+          </div>
+          <div class="field">
+            <label>Password *</label>
+            <input id="stPass" type="text" value="${st ? (st.password || '') : ''}" placeholder="Set password" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Fee Status</label>
+          <select id="stFeeStatus">
+            <option value="Due" ${!st || st.feeStatus === 'Due' ? 'selected' : ''}>Due</option>
+            <option value="Paid" ${st && st.feeStatus === 'Paid' ? 'selected' : ''}>Paid</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Remark</label>
+          <input id="stRemark" value="${st ? st.remark : 'Newly joined.'}" placeholder="Progress remark" />
+        </div>
+        <div class="row" style="margin-top:14px;">
           <button class="btn-soft" onclick="closeModal()">Cancel</button>
-          <button class="btn-primary" style="width:auto;" onclick="saveNewStudent()">Save Student</button>
+          <button class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveStudent('${editId || ''}')">${st ? 'Update Student' : 'Save Student'}</button>
         </div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
     }
 
-    function saveNewStudent() {
-      const name = document.getElementById("newStName").value.trim();
-      const className = document.getElementById("newStClass").value.trim() || "Class 10";
-      const feeAmount = Number(document.getElementById("newStFee").value) || 1500;
-      if (!name) return alert("Please enter student name.");
-      state.students.push({
-        id: "s" + Date.now(),
-        name, className, attendance: 100, presentToday: true,
-        feeStatus: "Due", feeAmount, remark: "Newly joined."
-      });
-      saveState(); closeModal(); renderHome(); renderRecords(); renderChat();
+    function saveStudent(editId) {
+      const name = document.getElementById("stName").value.trim();
+      const className = document.getElementById("stClass").value.trim() || "Class 10";
+      const feeAmount = Number(document.getElementById("stFee").value) || 0;
+      const loginId = document.getElementById("stLoginId").value.trim();
+      const password = document.getElementById("stPass").value.trim();
+      const feeStatus = document.getElementById("stFeeStatus").value;
+      const remark = document.getElementById("stRemark").value.trim() || "—";
+
+      if (!name || !loginId || !password) {
+        alert("Name, Login ID, and Password are required.");
+        return;
+      }
+
+      const duplicate = state.students.find(
+        s => s.id !== editId && (s.loginId || "").toLowerCase() === loginId.toLowerCase()
+      );
+      if (duplicate) {
+        alert("This Login ID is already used by another student. Please choose a different ID.");
+        return;
+      }
+
+      if (editId) {
+        const s = state.students.find(x => x.id === editId);
+        if (s) {
+          s.name = name;
+          s.className = className;
+          s.feeAmount = feeAmount;
+          s.loginId = loginId;
+          s.password = password;
+          s.feeStatus = feeStatus;
+          s.remark = remark;
+        }
+      } else {
+        state.students.push({
+          id: "s" + Date.now(),
+          name, className, feeAmount, loginId, password,
+          feeStatus, remark, attendance: 100, presentToday: true
+        });
+      }
+
+      saveState();
+      closeModal();
+      renderHome();
+      renderRecords();
+      renderChat();
     }
 
     function closeModal() {
       document.getElementById("modalBackdrop").classList.remove("open");
     }
 
-    // Init: Restores session & exact active tab on refresh
     applyTheme();
     if (state.session) bootApp();
   </script>
