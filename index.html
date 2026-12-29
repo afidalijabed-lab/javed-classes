@@ -472,6 +472,8 @@
       </div>
     </div>
 
+    localStorage.setItem("javed_active_user", JSON.stringify(currentUser));
+    
     <!-- ADMIN DASHBOARD -->
     <div id="adminSection" class="hidden">
       <div class="grid" style="margin-bottom:22px;">
@@ -576,6 +578,8 @@
         </div>
       </div>
     </div>
+
+    localStorage.setItem("javed_active_user", JSON.stringify(currentUser));
 
     <!-- STUDENT DASHBOARD -->
     <div id="studentSection" class="hidden">
@@ -736,6 +740,7 @@
 
     function logout() {
       currentUser = null;
+      localStorage.removeItem("javed_active_user");
       document.getElementById("loginSection").classList.remove("hidden");
       document.getElementById("adminSection").classList.add("hidden");
       document.getElementById("studentSection").classList.add("hidden");
@@ -975,6 +980,19 @@
       document.getElementById("stuProgress").innerText = stu.progress || "No remarks available yet.";
       document.getElementById("stuHomework").innerText = latestHomework || "No new homework assigned today.";
     }
+    window.addEventListener("DOMContentLoaded", () => {
+  const saved = localStorage.getItem("javed_active_user");
+  if (saved) {
+    currentUser = JSON.parse(saved);
+    if (currentUser.role === "admin") {
+      showAdminDashboard();
+    } else if (currentUser.role === "student") {
+      const stu = students.find(s => s.id === currentUser.studentId);
+      if (stu) showStudentDashboard(stu);
+    }
+  }
+});
+    
   </script>
 </body>
 </html>
