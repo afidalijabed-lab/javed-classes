@@ -177,18 +177,7 @@
       box-shadow: var(--shadow);
     }
 
-    .login-hero { text-align: center; margin-bottom: 20px; }
-
-    .login-hero h1 {
-      font-size: 23px;
-      font-weight: 900;
-      margin-top: 10px;
-      background: linear-gradient(135deg, #4f46e5, #ec4899);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .login-hero p { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; font-weight: 600; }
+    .login-hero { text-align: center; margin-bottom: 18px; }
 
     .role-tabs {
       display: grid;
@@ -231,6 +220,27 @@
       font-family: inherit;
     }
     .field input:focus, .field textarea:focus { border-color: var(--primary); }
+
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pass-wrap input {
+      padding-right: 44px;
+    }
+    .pass-toggle {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 17px;
+      cursor: pointer;
+      padding: 4px 6px;
+      line-height: 1;
+    }
+
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .btn-primary {
@@ -467,6 +477,7 @@
       height: 100%;
       object-fit: cover;
       transform: scaleX(-1);
+      background: #020617;
     }
 
     .cam-overlay-label {
@@ -600,21 +611,19 @@
   <div class="app-shell">
     <div class="content-layer">
 
-      <!-- LOGIN VIEW -->
+      <!-- LOGIN VIEW (Clean: no J Classes / Javed Sir's Classes title text above) -->
       <div id="loginView" class="login-wrap">
         <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
-          <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" id="loginThemeBtn">🌙</button>
+          <button type="button" class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" id="loginThemeBtn">🌙</button>
         </div>
         <div class="login-card">
           <div class="login-hero">
-            <div class="brand-logo" style="margin:0 auto; width:58px; height:58px; font-size:23px;">JC</div>
-            <h1>Javed Sir's Classes</h1>
-            <p>Live Classes • Homework • Results • Fees</p>
+            <div class="brand-logo" style="margin:0 auto; width:56px; height:56px; font-size:22px;">JC</div>
           </div>
 
           <div class="role-tabs">
-            <button class="role-tab active" id="tabAdmin" onclick="selectRole('admin')">Admin Login</button>
-            <button class="role-tab" id="tabStudent" onclick="selectRole('student')">Student Login</button>
+            <button type="button" class="role-tab active" id="tabAdmin" onclick="selectRole('admin')">Admin Login</button>
+            <button type="button" class="role-tab" id="tabStudent" onclick="selectRole('student')">Student Login</button>
           </div>
 
           <div class="field">
@@ -623,9 +632,12 @@
           </div>
           <div class="field">
             <label>Password</label>
-            <input type="password" id="loginPass" placeholder="Enter Password" />
+            <div class="pass-wrap">
+              <input type="password" id="loginPass" placeholder="Enter Password" />
+              <button type="button" class="pass-toggle" id="loginPassToggle" onclick="toggleLoginPass()" title="Show / Hide Password">👁</button>
+            </div>
           </div>
-          <button class="btn-primary" onclick="doLogin()">Sign In</button>
+          <button type="button" class="btn-primary" onclick="doLogin()">Sign In</button>
           <p id="loginErr" style="color:#e11d48; font-size:12px; text-align:center; margin-top:10px; font-weight:700;"></p>
         </div>
       </div>
@@ -641,8 +653,8 @@
             </div>
           </div>
           <div class="header-actions">
-            <button class="icon-btn" onclick="toggleTheme()" title="Theme" id="themeBtn">🌙</button>
-            <button class="icon-btn" onclick="doLogout()" title="Logout">🚪</button>
+            <button type="button" class="icon-btn" onclick="toggleTheme()" title="Theme" id="themeBtn">🌙</button>
+            <button type="button" class="icon-btn" onclick="doLogout()" title="Logout">🚪</button>
           </div>
         </header>
 
@@ -656,18 +668,21 @@
             </div>
 
             <div class="live-video-box">
-              <video id="localVideo" autoplay playsinline muted></video>
+              <video id="localVideo" autoplay playsinline webkit-playsinline muted></video>
               <div class="cam-overlay-label" id="camOverlayLabel">Camera Off</div>
             </div>
 
             <div class="controls-bar">
-              <button class="ctrl-btn primary" id="startCamBtn" onclick="startCamera()">🎥 Start Cam</button>
-              <button class="ctrl-btn active" id="micBtn" onclick="toggleMic()">🎤 Mic On</button>
-              <button class="ctrl-btn active" id="camBtn" onclick="toggleCam()">📷 Cam On</button>
-              <button class="ctrl-btn" id="recBtn" onclick="toggleRecord()">⏺ Record</button>
-              <button class="ctrl-btn danger" id="stopCamBtn" onclick="stopCamera()" style="display:none;">⏹ End</button>
+              <button type="button" class="ctrl-btn primary" id="startCamBtn">🎥 Start Cam</button>
+              <button type="button" class="ctrl-btn active" id="micBtn">🎤 Mic On</button>
+              <button type="button" class="ctrl-btn active" id="camBtn">📷 Cam On</button>
+              <button type="button" class="ctrl-btn" id="recBtn">⏺ Record</button>
+              <button type="button" class="ctrl-btn danger" id="stopCamBtn" style="display:none;">⏹ End</button>
             </div>
-            <p id="camErrorHint" style="display:none; color:#fca5a5; font-size:11px; text-align:center; margin-top:8px;"></p>
+            <p id="camErrorHint" style="display:none; color:#fca5a5; font-size:11.5px; text-align:center; margin-top:9px; line-height:1.4;"></p>
+            <div id="openChromeWrap" style="display:none; text-align:center; margin-top:8px;">
+              <button type="button" class="ctrl-btn active" id="openChromeBtn">Open in Browser for Camera</button>
+            </div>
           </div>
 
           <div class="card">
@@ -676,7 +691,7 @@
                 <strong style="font-size:13.5px;">Live Class Broadcast</strong>
                 <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;" id="liveBroadcastInfo">Not live yet</div>
               </div>
-              <button class="btn-soft" id="liveToggleBtn" onclick="toggleLiveStatus()">Go Live</button>
+              <button type="button" class="btn-soft" id="liveToggleBtn" onclick="toggleLiveStatus()">Go Live</button>
             </div>
             <p style="font-size:11.5px; color:var(--text-muted); margin-top:8px;">
               Tap <strong>Start Cam</strong> then <strong>Record</strong> to save real playable video lectures into the <strong>Videos</strong> tab.
@@ -691,7 +706,7 @@
           <div class="messages-box" id="messagesBox"></div>
           <div class="chat-input-row">
             <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()" />
-            <button class="btn-primary" style="width:auto; padding:10px 18px;" onclick="sendMessage()">Send</button>
+            <button type="button" class="btn-primary" style="width:auto; padding:10px 18px;" onclick="sendMessage()">Send</button>
           </div>
         </main>
 
@@ -706,12 +721,12 @@
         <main id="screenRecords" class="screen"></main>
 
         <nav class="bottom-nav">
-          <button class="nav-btn active" data-screen="Home" onclick="switchTab('Home', this)"><span class="ico">🏠</span><span>Home</span></button>
-          <button class="nav-btn" data-screen="Live" onclick="switchTab('Live', this)"><span class="ico">📹</span><span>Live</span></button>
-          <button class="nav-btn" data-screen="Study" onclick="switchTab('Study', this)"><span class="ico">📚</span><span>Study</span></button>
-          <button class="nav-btn" data-screen="Chat" onclick="switchTab('Chat', this)"><span class="ico">💬</span><span>Chat</span></button>
-          <button class="nav-btn" data-screen="Lectures" onclick="switchTab('Lectures', this)"><span class="ico">🎬</span><span>Videos</span></button>
-          <button class="nav-btn" data-screen="Records" onclick="switchTab('Records', this)"><span class="ico">📋</span><span>Records</span></button>
+          <button type="button" class="nav-btn active" data-screen="Home" onclick="switchTab('Home', this)"><span class="ico">🏠</span><span>Home</span></button>
+          <button type="button" class="nav-btn" data-screen="Live" onclick="switchTab('Live', this)"><span class="ico">📹</span><span>Live</span></button>
+          <button type="button" class="nav-btn" data-screen="Study" onclick="switchTab('Study', this)"><span class="ico">📚</span><span>Study</span></button>
+          <button type="button" class="nav-btn" data-screen="Chat" onclick="switchTab('Chat', this)"><span class="ico">💬</span><span>Chat</span></button>
+          <button type="button" class="nav-btn" data-screen="Lectures" onclick="switchTab('Lectures', this)"><span class="ico">🎬</span><span>Videos</span></button>
+          <button type="button" class="nav-btn" data-screen="Records" onclick="switchTab('Records', this)"><span class="ico">📋</span><span>Records</span></button>
         </nav>
       </div>
     </div>
@@ -741,8 +756,8 @@
     const db = getDatabase(app);
     const dataRef = ref(db, "javedClassesData");
 
-    const LOCAL_KEY = "javed_classes_session_v10";
-    const CACHE_KEY = "javed_classes_cache_v10";
+    const LOCAL_KEY = "javed_classes_session_v11";
+    const CACHE_KEY = "javed_classes_cache_v11";
     const VIDEO_STORE_KEY = "javed_classes_local_videos_v2";
 
     const DEFAULT_CLOUD = {
@@ -876,6 +891,18 @@
       saveLocalPrefs();
     };
 
+    window.toggleLoginPass = function () {
+      const inp = document.getElementById("loginPass");
+      const btn = document.getElementById("loginPassToggle");
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "🙈";
+      } else {
+        inp.type = "password";
+        btn.textContent = "👁";
+      }
+    };
+
     window.selectRole = function (role) {
       selectedLoginRole = role;
       document.getElementById("tabAdmin").classList.toggle("active", role === "admin");
@@ -913,6 +940,8 @@
       document.getElementById("appView").style.display = "none";
       document.getElementById("loginView").style.display = "flex";
       document.getElementById("loginPass").value = "";
+      document.getElementById("loginPass").type = "password";
+      document.getElementById("loginPassToggle").textContent = "👁";
     };
 
     function bootApp() {
@@ -956,7 +985,7 @@
       const noticeHeader = `
         <div class="section-title" style="margin-top:16px;">
           <span>📌 Notice Board (${cloudData.notices.length})</span>
-          ${localPrefs.session.role === "admin" ? `<button class="btn-soft" onclick="openNoticeModal()">+ Post Notice</button>` : ""}
+          ${localPrefs.session.role === "admin" ? `<button type="button" class="btn-soft" onclick="openNoticeModal()">+ Post Notice</button>` : ""}
         </div>
       `;
 
@@ -969,7 +998,7 @@
                 <span class="badge badge-amber">${n.date}</span>
               </div>
               <p style="font-size:12.5px; color:var(--text-muted); margin-top:6px; line-height:1.45;">${n.body}</p>
-              ${localPrefs.session.role === "admin" ? `<div style="margin-top:8px;"><button class="btn-danger" onclick="deleteNotice('${n.id}')">🗑 Delete Notice</button></div>` : ""}
+              ${localPrefs.session.role === "admin" ? `<div style="margin-top:8px;"><button type="button" class="btn-danger" onclick="deleteNotice('${n.id}')">🗑 Delete Notice</button></div>` : ""}
             </div>
           `).join("");
 
@@ -1069,7 +1098,7 @@
                 <div style="font-size:11px; color:var(--text-muted); font-weight:800;">LIVE CLASS STATUS</div>
                 <div style="font-size:14.5px; font-weight:800; margin-top:3px;">${cloudData.liveRoom?.active ? '🔴 Live Now with Javed Sir' : 'Offline right now'}</div>
               </div>
-              <button class="btn-primary" style="width:auto; padding:9px 15px;" onclick="switchTab('Live')">Open</button>
+              <button type="button" class="btn-primary" style="width:auto; padding:9px 15px;" onclick="switchTab('Live')">Open</button>
             </div>
           </div>
           ${noticeHeader}${noticesHTML}
@@ -1083,8 +1112,8 @@
         <div class="field"><label>Notice Title *</label><input id="ntTitle" placeholder="e.g. Holiday Tomorrow / Test Schedule" /></div>
         <div class="field"><label>Details *</label><textarea id="ntBody" rows="3" placeholder="Write the announcement for students..."></textarea></div>
         <div class="row">
-          <button class="btn-soft" onclick="closeModal()">Cancel</button>
-          <button class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveNotice()">Publish Notice</button>
+          <button type="button" class="btn-soft" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveNotice()">Publish Notice</button>
         </div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
@@ -1133,31 +1162,42 @@
       if (next && !mediaStream) startCamera();
     };
 
-    // FIXED 3-LEVEL FALLBACK START CAMERA
-    window.startCamera = async function () {
+    // DIRECT BOUND CAMERA FUNCTIONS
+    async function startCamera() {
       const hint = document.getElementById("camErrorHint");
+      const chromeWrap = document.getElementById("openChromeWrap");
       hint.style.display = "none";
+      chromeWrap.style.display = "none";
 
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      const getUserMedia =
+        (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
+          ? (c) => navigator.mediaDevices.getUserMedia(c)
+          : null;
+
+      if (!getUserMedia) {
         hint.style.display = "block";
-        hint.textContent = "This WebViewer does not support camera access. Open this link in Google Chrome to use Live Cam.";
+        hint.textContent = "Is WebViewer mein camera supported nahi hai. Camera chalane ke liye neeche button se Chrome browser mein kholein.";
+        chromeWrap.style.display = "block";
         return;
       }
 
+      document.getElementById("camOverlayLabel").textContent = "Starting camera...";
       const vid = document.getElementById("localVideo");
       let stream = null;
 
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+        stream = await getUserMedia({ video: { facingMode: "user" }, audio: true });
       } catch (e1) {
         try {
-          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+          stream = await getUserMedia({ video: { facingMode: "user" }, audio: false });
         } catch (e2) {
           try {
-            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            stream = await getUserMedia({ video: true, audio: false });
           } catch (e3) {
+            document.getElementById("camOverlayLabel").textContent = "Camera Off";
             hint.style.display = "block";
-            hint.textContent = "Camera blocked. Go to Phone Settings → Apps → this app/Chrome → Permissions → Allow Camera & Mic.";
+            hint.textContent = "Camera permission blocked hai. Phone Settings → Apps → is app/Chrome → Permissions mein Camera & Mic Allow karein.";
+            chromeWrap.style.display = "block";
             return;
           }
         }
@@ -1177,15 +1217,15 @@
 
       micOn = stream.getAudioTracks().length > 0;
       camOn = stream.getVideoTracks().length > 0;
-      document.getElementById("camOverlayLabel").textContent = `${localPrefs.session.name} (You)`;
+      document.getElementById("camOverlayLabel").textContent = `${localPrefs.session?.name || "You"} (Live)`;
       document.getElementById("startCamBtn").style.display = "none";
       document.getElementById("stopCamBtn").style.display = "inline-block";
       document.getElementById("micBtn").textContent = micOn ? "🎤 Mic On" : "🔇 No Mic";
       document.getElementById("camBtn").textContent = camOn ? "📷 Cam On" : "🚫 Cam Off";
       updateLiveRoomUI();
-    };
+    }
 
-    window.stopCamera = function () {
+    function stopCamera() {
       if (recording) toggleRecord();
       if (mediaStream) {
         mediaStream.getTracks().forEach(t => t.stop());
@@ -1200,36 +1240,36 @@
       if (sBtn) sBtn.style.display = "inline-block";
       if (eBtn) eBtn.style.display = "none";
       updateLiveRoomUI();
-    };
+    }
 
-    window.toggleMic = function () {
-      if (!mediaStream) return alert("Start camera first!");
+    function toggleMic() {
+      if (!mediaStream) return alert("Pehle Start Cam dabayein!");
       const tracks = mediaStream.getAudioTracks();
-      if (tracks.length === 0) return alert("Microphone not available.");
+      if (tracks.length === 0) return alert("Microphone available nahi hai.");
       micOn = !micOn;
       tracks.forEach(t => t.enabled = micOn);
       const b = document.getElementById("micBtn");
       b.textContent = micOn ? "🎤 Mic On" : "🔇 Muted";
       b.classList.toggle("active", micOn);
-    };
+    }
 
-    window.toggleCam = function () {
-      if (!mediaStream) return alert("Start camera first!");
+    function toggleCam() {
+      if (!mediaStream) return alert("Pehle Start Cam dabayein!");
       const tracks = mediaStream.getVideoTracks();
-      if (tracks.length === 0) return alert("Camera track not available.");
+      if (tracks.length === 0) return alert("Camera track available nahi hai.");
       camOn = !camOn;
       tracks.forEach(t => t.enabled = camOn);
       const b = document.getElementById("camBtn");
       b.textContent = camOn ? "📷 Cam On" : "🚫 Cam Off";
       b.classList.toggle("active", camOn);
-    };
+    }
 
-    window.toggleRecord = function () {
+    function toggleRecord() {
       const btn = document.getElementById("recBtn");
       const ind = document.getElementById("recIndicator");
 
       if (!recording) {
-        if (!mediaStream) return alert("Please tap 'Start Cam' first to record a lecture.");
+        if (!mediaStream) return alert("Recording ke liye pehle Start Cam dabayein.");
         try {
           recordedChunks = [];
           const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")
@@ -1253,7 +1293,7 @@
                 date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" })
               });
               saveCloudData(); renderLectures(); renderHome();
-              alert("Video recorded! Open the Videos tab to play or download it.");
+              alert("Video record ho gaya! Videos tab mein play ya download karein.");
             };
             reader.readAsDataURL(blob);
           };
@@ -1270,7 +1310,7 @@
             document.getElementById("recTimer").textContent = `${m}:${s}`;
           }, 1000);
         } catch {
-          alert("Recording failed on this device browser.");
+          alert("Is device browser mein recording supported nahi hai.");
         }
       } else {
         recording = false;
@@ -1280,7 +1320,23 @@
         btn.classList.remove("danger");
         ind.style.display = "none";
       }
-    };
+    }
+
+    // Bind camera buttons directly via addEventListener (fixes unresponsive click in mobile WebViewer)
+    document.getElementById("startCamBtn").addEventListener("click", startCamera);
+    document.getElementById("stopCamBtn").addEventListener("click", stopCamera);
+    document.getElementById("micBtn").addEventListener("click", toggleMic);
+    document.getElementById("camBtn").addEventListener("click", toggleCam);
+    document.getElementById("recBtn").addEventListener("click", toggleRecord);
+    document.getElementById("openChromeBtn").addEventListener("click", () => {
+      window.open(window.location.href, "_blank");
+    });
+
+    window.startCamera = startCamera;
+    window.stopCamera = stopCamera;
+    window.toggleMic = toggleMic;
+    window.toggleCam = toggleCam;
+    window.toggleRecord = toggleRecord;
 
     function renderLectures() {
       document.getElementById("lectureCountBadge").textContent = `${cloudData.lectures.length} Videos`;
@@ -1302,9 +1358,9 @@
               <span class="badge ${hasVideo ? 'badge-green' : 'badge-indigo'}">${hasVideo ? 'Ready' : 'Saved'}</span>
             </div>
             <div class="action-row">
-              <button class="btn-soft" onclick="playLecture('${l.id}')">▶ Play Video</button>
+              <button type="button" class="btn-soft" onclick="playLecture('${l.id}')">▶ Play Video</button>
               ${hasVideo ? `<a class="btn-edit" style="text-decoration:none;" href="${localVideoBlobs[l.id]}" download="${l.title}.webm">⬇ Download</a>` : ""}
-              ${isAdmin ? `<button class="btn-danger" onclick="deleteLecture('${l.id}')">🗑 Delete</button>` : ""}
+              ${isAdmin ? `<button type="button" class="btn-danger" onclick="deleteLecture('${l.id}')">🗑 Delete</button>` : ""}
             </div>
           </div>
         `;
@@ -1321,7 +1377,7 @@
       document.getElementById("modalContent").innerHTML = `
         <h3 style="margin-bottom:10px;">${lec ? lec.title : 'Lecture Video'}</h3>
         <video controls autoplay playsinline style="width:100%; border-radius:14px; background:#000;" src="${src}"></video>
-        <div style="margin-top:12px; text-align:right;"><button class="btn-soft" onclick="closeModal()">Close</button></div>
+        <div style="margin-top:12px; text-align:right;"><button type="button" class="btn-soft" onclick="closeModal()">Close</button></div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
     };
@@ -1361,7 +1417,7 @@
                 <div class="card">
                   <div class="row"><strong style="font-size:14px;">${h.subject}</strong><span class="badge badge-indigo">${h.dueDate || h.date}</span></div>
                   <p style="font-size:13px; color:var(--text-muted); margin-top:6px; line-height:1.45;">${h.details}</p>
-                  ${isAdmin ? `<div style="margin-top:8px;"><button class="btn-danger" onclick="deleteHomework('${h.id}')">🗑 Delete</button></div>` : ""}
+                  ${isAdmin ? `<div style="margin-top:8px;"><button type="button" class="btn-danger" onclick="deleteHomework('${h.id}')">🗑 Delete</button></div>` : ""}
                 </div>
               `).join(""))
         : (resList.length === 0
@@ -1372,7 +1428,7 @@
                     <div><strong style="font-size:14px;">${r.studentName}</strong><div style="font-size:11.5px; color:var(--text-muted);">${r.exam} • ${r.subject}</div></div>
                     <span class="badge badge-green">${r.marks}</span>
                   </div>
-                  ${isAdmin ? `<div style="margin-top:8px;"><button class="btn-danger" onclick="deleteResult('${r.id}')">🗑 Delete</button></div>` : ""}
+                  ${isAdmin ? `<div style="margin-top:8px;"><button type="button" class="btn-danger" onclick="deleteResult('${r.id}')">🗑 Delete</button></div>` : ""}
                 </div>
               `).join(""));
 
@@ -1380,15 +1436,15 @@
         <div class="section-title">
           <span>${isAdmin ? 'Homework &amp; Results' : `${activeClass} • Study`}</span>
           ${isAdmin
-            ? `<button class="btn-primary" style="width:auto; padding:7px 12px; font-size:11.5px;" onclick="${studyTab === 'homework' ? 'openHomeworkModal()' : 'openResultModal()'}">${studyTab === 'homework' ? '+ Add Homework' : '+ Add Result'}</button>`
+            ? `<button type="button" class="btn-primary" style="width:auto; padding:7px 12px; font-size:11.5px;" onclick="${studyTab === 'homework' ? 'openHomeworkModal()' : 'openResultModal()'}">${studyTab === 'homework' ? '+ Add Homework' : '+ Add Result'}</button>`
             : `<span class="badge badge-indigo">${activeClass}</span>`}
         </div>
         ${isAdmin
           ? `<div class="filter-chips">${classes.map(c => `<button type="button" class="filter-chip ${studyClass === c ? 'active' : ''}" onclick="setStudyClass('${c}')">${c}</button>`).join("")}</div>`
           : ""}
         <div class="role-tabs">
-          <button class="role-tab ${studyTab === 'homework' ? 'active' : ''}" onclick="setStudyTab('homework')">📝 Homework (${hwList.length})</button>
-          <button class="role-tab ${studyTab === 'results' ? 'active' : ''}" onclick="setStudyTab('results')">🏆 Results (${resList.length})</button>
+          <button type="button" class="role-tab ${studyTab === 'homework' ? 'active' : ''}" onclick="setStudyTab('homework')">📝 Homework (${hwList.length})</button>
+          <button type="button" class="role-tab ${studyTab === 'results' ? 'active' : ''}" onclick="setStudyTab('results')">🏆 Results (${resList.length})</button>
         </div>
         ${contentHTML}
       `;
@@ -1400,7 +1456,7 @@
         <div class="field"><label>Subject *</label><input id="hwSub" placeholder="e.g. Computer / Maths / Science" /></div>
         <div class="field"><label>Homework Details *</label><textarea id="hwDet" rows="3" placeholder="e.g. Write Chapter 4 Q/A in notebook..."></textarea></div>
         <div class="field"><label>Due Date</label><input id="hwDue" placeholder="e.g. 2 Jan 2027" /></div>
-        <div class="row"><button class="btn-soft" onclick="closeModal()">Cancel</button><button class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveHomework()">Save</button></div>
+        <div class="row"><button type="button" class="btn-soft" onclick="closeModal()">Cancel</button><button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveHomework()">Save</button></div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
     };
@@ -1429,7 +1485,7 @@
           <div class="field"><label>Marks / Grade *</label><input id="resMarks" placeholder="e.g. 46/50 (A+)" /></div>
         </div>
         <div class="field"><label>Exam Name</label><input id="resExam" value="Class Test" /></div>
-        <div class="row"><button class="btn-soft" onclick="closeModal()">Cancel</button><button class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveResult()">Save Result</button></div>
+        <div class="row"><button type="button" class="btn-soft" onclick="closeModal()">Cancel</button><button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveResult()">Save Result</button></div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
     };
@@ -1461,7 +1517,7 @@
       } else if (localPrefs.session.studentId) {
         items.push({ id: localPrefs.session.studentId, label: "Javed Sir (Personal)" });
       }
-      threadsEl.innerHTML = items.map(t => `<button class="chat-pill ${activeThread === t.id ? 'active' : ''}" onclick="setActiveThread('${t.id}')">${t.label}</button>`).join("");
+      threadsEl.innerHTML = items.map(t => `<button type="button" class="chat-pill ${activeThread === t.id ? 'active' : ''}" onclick="setActiveThread('${t.id}')">${t.label}</button>`).join("");
       const msgs = normalizeArray(cloudData.chats[activeThread]);
       const box = document.getElementById("messagesBox");
       box.innerHTML = msgs.length === 0
@@ -1498,7 +1554,7 @@
         const header = `
           <div class="section-title">
             <span>${recordFilter === 'due' ? 'Fees Due' : recordFilter === 'absent' ? 'Absent Today' : 'Students'} (${listToShow.length})</span>
-            <button class="btn-primary" style="width:auto; padding:8px 14px; font-size:12px;" onclick="openStudentModal()">+ Add Student</button>
+            <button type="button" class="btn-primary" style="width:auto; padding:8px 14px; font-size:12px;" onclick="openStudentModal()">+ Add Student</button>
           </div>
           <div class="filter-chips">
             <button type="button" class="filter-chip ${recordFilter === 'all' ? 'active' : ''}" onclick="openRecordsWithFilter('all')">All (${cloudData.students.length})</button>
@@ -1520,13 +1576,13 @@
               </div>
               <div class="cred-box">
                 <div><div><strong>ID:</strong> ${s.loginId || '—'}</div><div><strong>Pass:</strong> ${isShown ? (s.password || '—') : '••••••'}</div></div>
-                <button class="btn-soft" onclick="toggleShowPass('${s.id}')">${isShown ? 'Hide' : 'Show'}</button>
+                <button type="button" class="btn-soft" onclick="toggleShowPass('${s.id}')">${isShown ? 'Hide' : 'Show'}</button>
               </div>
               <div class="action-row">
-                <button class="btn-soft" onclick="toggleAtt('${s.id}')">${s.presentToday ? 'Mark Absent' : 'Mark Present'}</button>
-                <button class="btn-soft" onclick="toggleFee('${s.id}')">${s.feeStatus === 'Paid' ? 'Mark Due' : 'Mark Paid'}</button>
-                <button class="btn-edit" onclick="openStudentModal('${s.id}')">✏️ Edit</button>
-                <button class="btn-danger" onclick="deleteStudent('${s.id}')">🗑 Delete</button>
+                <button type="button" class="btn-soft" onclick="toggleAtt('${s.id}')">${s.presentToday ? 'Mark Absent' : 'Mark Present'}</button>
+                <button type="button" class="btn-soft" onclick="toggleFee('${s.id}')">${s.feeStatus === 'Paid' ? 'Mark Due' : 'Mark Paid'}</button>
+                <button type="button" class="btn-edit" onclick="openStudentModal('${s.id}')">✏️ Edit</button>
+                <button type="button" class="btn-danger" onclick="deleteStudent('${s.id}')">🗑 Delete</button>
               </div>
             </div>
           `;
@@ -1579,7 +1635,7 @@
         </div>
         <div class="field"><label>Fee Status</label><select id="stFeeStatus"><option value="Due" ${!st || st.feeStatus === 'Due' ? 'selected' : ''}>Due</option><option value="Paid" ${st && st.feeStatus === 'Paid' ? 'selected' : ''}>Paid</option></select></div>
         <div class="field"><label>Remark</label><input id="stRemark" value="${st ? st.remark : 'Newly joined.'}" /></div>
-        <div class="row"><button class="btn-soft" onclick="closeModal()">Cancel</button><button class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveStudent('${editId || ''}')">Save</button></div>
+        <div class="row"><button type="button" class="btn-soft" onclick="closeModal()">Cancel</button><button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveStudent('${editId || ''}')">Save</button></div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
     };
