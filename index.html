@@ -221,11 +221,7 @@
     }
     .field input:focus, .field textarea:focus { border-color: var(--primary); }
 
-    .pass-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
     .pass-wrap input { padding-right: 44px; }
     .pass-toggle {
       position: absolute;
@@ -333,12 +329,7 @@
       gap: 8px;
     }
 
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
 
     .quick-tile {
       width: 100%;
@@ -479,7 +470,6 @@
       outline: none;
     }
 
-    /* 5-tab Floating Raised Bottom Nav (Live removed) */
     .bottom-nav {
       position: fixed;
       bottom: calc(18px + env(safe-area-inset-bottom, 12px));
@@ -550,7 +540,7 @@
   <div class="app-shell">
     <div class="content-layer">
 
-      <!-- LOGIN VIEW (Clean: no J Classes / Javed Sir's Classes title text at top) -->
+      <!-- LOGIN VIEW -->
       <div id="loginView" class="login-wrap">
         <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
           <button type="button" class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" id="loginThemeBtn">🌙</button>
@@ -566,8 +556,8 @@
           </div>
 
           <div class="field">
-            <label id="loginUserLabel">Admin Username / Phone</label>
-            <input type="text" id="loginUser" placeholder="Enter Login ID" autocomplete="off" />
+            <label id="loginUserLabel">Admin Login ID</label>
+            <input type="text" id="loginUser" placeholder="Enter Admin ID" autocomplete="off" />
           </div>
           <div class="field">
             <label>Password</label>
@@ -592,13 +582,13 @@
             </div>
           </div>
           <div class="header-actions">
+            <button type="button" class="icon-btn" id="adminCredsBtn" onclick="openAdminCredsModal()" title="Change Admin ID / Password" style="display:none;">🔑</button>
             <button type="button" class="icon-btn" onclick="toggleTheme()" title="Theme" id="themeBtn">🌙</button>
             <button type="button" class="icon-btn" onclick="doLogout()" title="Logout">🚪</button>
           </div>
         </header>
 
         <main id="screenHome" class="screen active"></main>
-
         <main id="screenStudy" class="screen"></main>
 
         <main id="screenChat" class="screen">
@@ -655,11 +645,14 @@
     const db = getDatabase(app);
     const dataRef = ref(db, "javedClassesData");
 
-    const LOCAL_KEY = "javed_classes_session_v13";
-    const CACHE_KEY = "javed_classes_cache_v13";
+    const LOCAL_KEY = "javed_classes_session_v15";
+    const CACHE_KEY = "javed_classes_cache_v15";
     const VIDEO_STORE_KEY = "javed_classes_local_videos_v2";
 
+    const DEFAULT_ADMIN_AUTH = { id: "javed", pass: "javed123" };
+
     const DEFAULT_CLOUD = {
+      adminAuth: { ...DEFAULT_ADMIN_AUTH },
       students: [],
       lectures: [],
       notices: [
@@ -719,12 +712,20 @@
       return Array.isArray(val) ? val : Object.values(val);
     }
 
+    function normalizeAdminAuth(val) {
+      if (val && typeof val === "object" && val.id && val.pass) {
+        return { id: String(val.id), pass: String(val.pass) };
+      }
+      return { ...DEFAULT_ADMIN_AUTH };
+    }
+
     function loadCachedCloud() {
       try {
         const raw = localStorage.getItem(CACHE_KEY);
         if (!raw) return structuredClone(DEFAULT_CLOUD);
         const p = JSON.parse(raw);
         return {
+          adminAuth: normalizeAdminAuth(p.adminAuth),
           students: normalizeArray(p.students),
           lectures: normalizeArray(p.lectures),
           notices: normalizeArray(p.notices),
@@ -746,6 +747,7 @@
       const val = snapshot.val();
       if (val) {
         cloudData = {
+          adminAuth: normalizeAdminAuth(val.adminAuth),
           students: normalizeArray(val.students),
           lectures: normalizeArray(val.lectures),
           notices: normalizeArray(val.notices),
@@ -789,12 +791,23 @@
       }
     };
 
-    // Clears User ID & Password automatically whenever switching between Admin and Student
+    window.toggleFieldPass = function (inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (inp.type === "password") {
+        inp.type = "text";
+        btn.textContent = "🙈";
+      } else {
+        inp.type = "password";
+        btn.textContent = "👁";
+      }
+    };
+
     window.selectRole = function (role) {
       selectedLoginRole = role;
       document.getElementById("tabAdmin").classList.toggle("active", role === "admin");
       document.getElementById("tabStudent").classList.toggle("active", role === "student");
-      document.getElementById("loginUserLabel").textContent = role === "admin" ? "Admin Username / Phone" : "Student Login ID";
+      document.getElementById("loginUserLabel").textContent = role === "admin" ? "Admin Login ID" : "Student Login ID";
+      document.getElementById("loginUser").placeholder = role === "admin" ? "Enter Admin ID" : "Enter Student ID";
       document.getElementById("loginUser").value = "";
       document.getElementById("loginPass").value = "";
       document.getElementById("loginPass").type = "password";
@@ -802,22 +815,38 @@
       document.getElementById("loginErr").textContent = "";
     };
 
+    // STRICT ROLE-SEPARATED LOGIN (Uses Firebase-synced adminAuth)
     window.doLogin = function () {
       const user = document.getElementById("loginUser").value.trim();
       const pass = document.getElementById("loginPass").value.trim();
       const err = document.getElementById("loginErr");
       if (!user || !pass) { err.textContent = "Please enter both Login ID and Password."; return; }
 
+      const activeAdmin = cloudData.adminAuth || DEFAULT_ADMIN_AUTH;
+
       if (selectedLoginRole === "admin") {
-        localPrefs.session = { role: "admin", name: "Javed Sir", studentId: null };
+        if (user.toLowerCase() === activeAdmin.id.toLowerCase() && pass === activeAdmin.pass) {
+          localPrefs.session = { role: "admin", name: "Javed Sir", studentId: null };
+        } else {
+          err.textContent = "Invalid Admin ID or Password. Students must use the Student Login tab.";
+          return;
+        }
       } else {
+        if (user.toLowerCase() === activeAdmin.id.toLowerCase()) {
+          err.textContent = "Admin must sign in using the Admin Login tab.";
+          return;
+        }
         const found = cloudData.students.find(
           s => (s.loginId || "").toLowerCase() === user.toLowerCase() && (s.password || "") === pass
         );
-        if (!found) { err.textContent = "Invalid Student Login ID or Password."; return; }
+        if (!found) {
+          err.textContent = "Invalid Student Login ID or Password.";
+          return;
+        }
         localPrefs.session = { role: "student", name: found.name, studentId: found.id, className: found.className };
         studyClass = found.className;
       }
+
       localPrefs.activeTab = "Home";
       saveLocalPrefs();
       bootApp();
@@ -840,8 +869,10 @@
       if (!localPrefs.session) return;
       document.getElementById("loginView").style.display = "none";
       document.getElementById("appView").style.display = "flex";
+      const isAdmin = localPrefs.session.role === "admin";
       document.getElementById("headerRoleText").textContent =
-        localPrefs.session.role === "admin" ? "Admin Portal • Live Sync" : `${localPrefs.session.name} • Live Sync`;
+        isAdmin ? "Admin Portal • Live Sync" : `${localPrefs.session.name} • Live Sync`;
+      document.getElementById("adminCredsBtn").style.display = isAdmin ? "grid" : "none";
 
       renderHome();
       renderStudy();
@@ -853,6 +884,68 @@
         : "Home";
       switchTab(validTab);
     }
+
+    // CHANGE ADMIN ID & PASSWORD IN FIREBASE
+    window.openAdminCredsModal = function () {
+      if (!localPrefs.session || localPrefs.session.role !== "admin") return;
+      const activeAdmin = cloudData.adminAuth || DEFAULT_ADMIN_AUTH;
+      document.getElementById("modalContent").innerHTML = `
+        <h3 style="margin-bottom:6px;">🔑 Change Admin ID &amp; Password</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Updates live in Firebase across all devices.</p>
+
+        <div class="field">
+          <label>Current Admin Password *</label>
+          <div class="pass-wrap">
+            <input type="password" id="admCurrPass" placeholder="Enter current password" />
+            <button type="button" class="pass-toggle" onclick="toggleFieldPass('admCurrPass', this)">👁</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>New Admin Login ID *</label>
+          <input type="text" id="admNewId" value="${activeAdmin.id}" placeholder="Enter new Admin ID" />
+        </div>
+        <div class="field">
+          <label>New Admin Password *</label>
+          <div class="pass-wrap">
+            <input type="password" id="admNewPass" placeholder="Enter new password" />
+            <button type="button" class="pass-toggle" onclick="toggleFieldPass('admNewPass', this)">👁</button>
+          </div>
+        </div>
+        <p id="admCredErr" style="color:#e11d48; font-size:12px; margin-bottom:10px; font-weight:700;"></p>
+        <div class="row">
+          <button type="button" class="btn-soft" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveAdminCreds()">Update &amp; Save</button>
+        </div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    };
+
+    window.saveAdminCreds = function () {
+      const currPass = document.getElementById("admCurrPass").value.trim();
+      const newId = document.getElementById("admNewId").value.trim();
+      const newPass = document.getElementById("admNewPass").value.trim();
+      const err = document.getElementById("admCredErr");
+      const activeAdmin = cloudData.adminAuth || DEFAULT_ADMIN_AUTH;
+
+      if (!currPass || !newId || !newPass) {
+        err.textContent = "All fields are required.";
+        return;
+      }
+      if (currPass !== activeAdmin.pass) {
+        err.textContent = "Current password is incorrect.";
+        return;
+      }
+      const conflictStudent = cloudData.students.find(s => (s.loginId || "").toLowerCase() === newId.toLowerCase());
+      if (conflictStudent) {
+        err.textContent = "This ID is already used by a student. Choose another ID.";
+        return;
+      }
+
+      cloudData.adminAuth = { id: newId, pass: newPass };
+      saveCloudData();
+      closeModal();
+      alert(`Admin login updated in Firebase!\nNew ID: ${newId}`);
+    };
 
     window.switchTab = function (name, btn) {
       localPrefs.activeTab = name;
@@ -1053,10 +1146,7 @@
     window.playLecture = function (id) {
       const lec = cloudData.lectures.find(x => x.id === id);
       const src = localVideoBlobs[id];
-      if (!src) {
-        alert("This recording was saved on another device.");
-        return;
-      }
+      if (!src) { alert("This recording was saved on another device."); return; }
       document.getElementById("modalContent").innerHTML = `
         <h3 style="margin-bottom:10px;">${lec ? lec.title : 'Lecture Video'}</h3>
         <video controls autoplay playsinline style="width:100%; border-radius:14px; background:#000;" src="${src}"></video>
@@ -1330,6 +1420,10 @@
       const feeStatus = document.getElementById("stFeeStatus").value;
       const remark = document.getElementById("stRemark").value.trim() || "—";
       if (!name || !loginId || !password) return alert("Name, Login ID & Password are required.");
+      const activeAdmin = cloudData.adminAuth || DEFAULT_ADMIN_AUTH;
+      if (loginId.toLowerCase() === activeAdmin.id.toLowerCase()) {
+        return alert("This ID is reserved for Admin. Please choose a different Student ID.");
+      }
       if (editId) {
         const s = cloudData.students.find(x => x.id === editId);
         if (s) Object.assign(s, { name, className, feeAmount, loginId, password, feeStatus, remark });
