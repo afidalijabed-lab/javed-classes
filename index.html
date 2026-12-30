@@ -155,7 +155,7 @@
 
     .screen {
       padding: 16px;
-      padding-bottom: calc(135px + env(safe-area-inset-bottom, 16px));
+      padding-bottom: calc(140px + env(safe-area-inset-bottom, 16px));
       display: none;
     }
 
@@ -259,6 +259,10 @@
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .btn-edit {
@@ -270,6 +274,7 @@
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
+      text-decoration: none;
     }
 
     .btn-danger {
@@ -392,6 +397,28 @@
 
     .notice-card { border-left: 4px solid #f59e0b; }
 
+    .hw-file-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hw-img-preview {
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
     .cred-box {
       margin-top: 8px;
       padding: 9px 11px;
@@ -454,7 +481,7 @@
       margin-bottom: 10px;
     }
 
-    .msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.4; }
+    .msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
     .msg.me { align-self: flex-end; background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; border-bottom-right-radius: 4px; }
     .msg.other { align-self: flex-start; background: var(--bg-soft); color: var(--text-main); border-bottom-left-radius: 4px; }
     .msg-meta { font-size: 10px; opacity: 0.78; margin-bottom: 2px; font-weight: 700; }
@@ -468,6 +495,25 @@
       background: var(--bg-card);
       color: var(--text-main);
       outline: none;
+    }
+
+    /* Floating AI Assistant Button (Admin only) */
+    .ai-fab {
+      position: fixed;
+      right: max(16px, calc(50% - 204px));
+      bottom: calc(92px + env(safe-area-inset-bottom, 12px));
+      z-index: 35;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: #fff;
+      font-size: 23px;
+      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.42);
+      cursor: pointer;
+      display: none;
+      place-items: center;
     }
 
     .bottom-nav {
@@ -610,6 +656,9 @@
 
         <main id="screenRecords" class="screen"></main>
 
+        <!-- Floating AI Assistant Button (Admin only) -->
+        <button type="button" class="ai-fab" id="aiFabBtn" onclick="openAIModal()" title="AI Assistant">🤖</button>
+
         <nav class="bottom-nav">
           <button type="button" class="nav-btn active" data-screen="Home" onclick="switchTab('Home', this)"><span class="ico">🏠</span><span>Home</span></button>
           <button type="button" class="nav-btn" data-screen="Study" onclick="switchTab('Study', this)"><span class="ico">📚</span><span>Study</span></button>
@@ -645,9 +694,10 @@
     const db = getDatabase(app);
     const dataRef = ref(db, "javedClassesData");
 
-    const LOCAL_KEY = "javed_classes_session_v15";
-    const CACHE_KEY = "javed_classes_cache_v15";
+    const LOCAL_KEY = "javed_classes_session_v16";
+    const CACHE_KEY = "javed_classes_cache_v16";
     const VIDEO_STORE_KEY = "javed_classes_local_videos_v2";
+    const AI_KEY_STORAGE = "javed_classes_gemini_key";
 
     const DEFAULT_ADMIN_AUTH = { id: "javed", pass: "javed123" };
 
@@ -677,6 +727,7 @@
     let studyClass = "Class 5";
     let studyTab = "homework";
     let visiblePasswords = {};
+    let aiHistory = [];
 
     function loadLocalPrefs() {
       try {
@@ -700,11 +751,7 @@
     }
 
     function saveLocalVideos() {
-      try {
-        localStorage.setItem(VIDEO_STORE_KEY, JSON.stringify(localVideoBlobs));
-      } catch (e) {
-        console.warn("Video too large for localStorage.", e);
-      }
+      try { localStorage.setItem(VIDEO_STORE_KEY, JSON.stringify(localVideoBlobs)); } catch {}
     }
 
     function normalizeArray(val) {
@@ -740,7 +787,10 @@
 
     function saveCloudData() {
       localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData));
-      set(dataRef, cloudData).catch(err => console.error("Firebase write error:", err));
+      set(dataRef, cloudData).catch(err => {
+        console.error("Firebase write error:", err);
+        alert("Could not sync to Firebase. If you attached a very large file, please use a smaller file (under 2 MB).");
+      });
     }
 
     onValue(dataRef, (snapshot) => {
@@ -782,24 +832,14 @@
     window.toggleLoginPass = function () {
       const inp = document.getElementById("loginPass");
       const btn = document.getElementById("loginPassToggle");
-      if (inp.type === "password") {
-        inp.type = "text";
-        btn.textContent = "🙈";
-      } else {
-        inp.type = "password";
-        btn.textContent = "👁";
-      }
+      if (inp.type === "password") { inp.type = "text"; btn.textContent = "🙈"; }
+      else { inp.type = "password"; btn.textContent = "👁"; }
     };
 
     window.toggleFieldPass = function (inputId, btn) {
       const inp = document.getElementById(inputId);
-      if (inp.type === "password") {
-        inp.type = "text";
-        btn.textContent = "🙈";
-      } else {
-        inp.type = "password";
-        btn.textContent = "👁";
-      }
+      if (inp.type === "password") { inp.type = "text"; btn.textContent = "🙈"; }
+      else { inp.type = "password"; btn.textContent = "👁"; }
     };
 
     window.selectRole = function (role) {
@@ -815,7 +855,6 @@
       document.getElementById("loginErr").textContent = "";
     };
 
-    // STRICT ROLE-SEPARATED LOGIN (Uses Firebase-synced adminAuth)
     window.doLogin = function () {
       const user = document.getElementById("loginUser").value.trim();
       const pass = document.getElementById("loginPass").value.trim();
@@ -839,10 +878,7 @@
         const found = cloudData.students.find(
           s => (s.loginId || "").toLowerCase() === user.toLowerCase() && (s.password || "") === pass
         );
-        if (!found) {
-          err.textContent = "Invalid Student Login ID or Password.";
-          return;
-        }
+        if (!found) { err.textContent = "Invalid Student Login ID or Password."; return; }
         localPrefs.session = { role: "student", name: found.name, studentId: found.id, className: found.className };
         studyClass = found.className;
       }
@@ -857,6 +893,7 @@
       localPrefs.activeTab = "Home";
       saveLocalPrefs();
       document.getElementById("appView").style.display = "none";
+      document.getElementById("aiFabBtn").style.display = "none";
       document.getElementById("loginView").style.display = "flex";
       document.getElementById("loginUser").value = "";
       document.getElementById("loginPass").value = "";
@@ -873,6 +910,7 @@
       document.getElementById("headerRoleText").textContent =
         isAdmin ? "Admin Portal • Live Sync" : `${localPrefs.session.name} • Live Sync`;
       document.getElementById("adminCredsBtn").style.display = isAdmin ? "grid" : "none";
+      document.getElementById("aiFabBtn").style.display = isAdmin ? "grid" : "none";
 
       renderHome();
       renderStudy();
@@ -885,14 +923,13 @@
       switchTab(validTab);
     }
 
-    // CHANGE ADMIN ID & PASSWORD IN FIREBASE
+    // ADMIN CREDENTIALS
     window.openAdminCredsModal = function () {
       if (!localPrefs.session || localPrefs.session.role !== "admin") return;
       const activeAdmin = cloudData.adminAuth || DEFAULT_ADMIN_AUTH;
       document.getElementById("modalContent").innerHTML = `
         <h3 style="margin-bottom:6px;">🔑 Change Admin ID &amp; Password</h3>
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:14px;">Updates live in Firebase across all devices.</p>
-
         <div class="field">
           <label>Current Admin Password *</label>
           <div class="pass-wrap">
@@ -902,7 +939,7 @@
         </div>
         <div class="field">
           <label>New Admin Login ID *</label>
-          <input type="text" id="admNewId" value="${activeAdmin.id}" placeholder="Enter new Admin ID" />
+          <input type="text" id="admNewId" value="${activeAdmin.id}" />
         </div>
         <div class="field">
           <label>New Admin Password *</label>
@@ -927,24 +964,104 @@
       const err = document.getElementById("admCredErr");
       const activeAdmin = cloudData.adminAuth || DEFAULT_ADMIN_AUTH;
 
-      if (!currPass || !newId || !newPass) {
-        err.textContent = "All fields are required.";
-        return;
-      }
-      if (currPass !== activeAdmin.pass) {
-        err.textContent = "Current password is incorrect.";
-        return;
-      }
-      const conflictStudent = cloudData.students.find(s => (s.loginId || "").toLowerCase() === newId.toLowerCase());
-      if (conflictStudent) {
-        err.textContent = "This ID is already used by a student. Choose another ID.";
-        return;
+      if (!currPass || !newId || !newPass) { err.textContent = "All fields are required."; return; }
+      if (currPass !== activeAdmin.pass) { err.textContent = "Current password is incorrect."; return; }
+      if (cloudData.students.some(s => (s.loginId || "").toLowerCase() === newId.toLowerCase())) {
+        err.textContent = "This ID is already used by a student."; return;
       }
 
       cloudData.adminAuth = { id: newId, pass: newPass };
-      saveCloudData();
-      closeModal();
-      alert(`Admin login updated in Firebase!\nNew ID: ${newId}`);
+      saveCloudData(); closeModal();
+      alert(`Admin login updated!\nNew ID: ${newId}`);
+    };
+
+    // BUILT-IN AI ASSISTANT (Admin only — API key stored locally)
+    window.openAIModal = function () {
+      const savedKey = localStorage.getItem(AI_KEY_STORAGE) || "";
+      document.getElementById("modalContent").innerHTML = `
+        <div class="row" style="margin-bottom:8px;">
+          <h3>🤖 AI Assistant</h3>
+          <button type="button" class="btn-soft" onclick="toggleAIKeyBox()">⚙️ API Key</button>
+        </div>
+        <div id="aiKeyBox" style="display:${savedKey ? 'none' : 'block'}; margin-bottom:10px;">
+          <div class="field">
+            <label>Gemini API Key (saved only on this device)</label>
+            <input type="password" id="aiApiKeyInp" value="${savedKey}" placeholder="Paste AIzaSy... key from Google AI Studio" />
+          </div>
+          <button type="button" class="btn-soft" onclick="saveAIKey()">Save Key</button>
+        </div>
+        <div id="aiChatBox" class="messages-box" style="height:230px; margin-bottom:10px;"></div>
+        <div class="chat-input-row">
+          <input type="text" id="aiPromptInp" placeholder="Ask AI: e.g. Write 5 Maths MCQs for Class 10" onkeydown="if(event.key==='Enter') askAI()" />
+          <button type="button" class="btn-primary" style="width:auto; padding:10px 14px;" onclick="askAI()">Ask</button>
+        </div>
+        <div style="text-align:right; margin-top:10px;">
+          <button type="button" class="btn-soft" onclick="closeModal()">Close</button>
+        </div>
+      `;
+      renderAIChat();
+      document.getElementById("modalBackdrop").classList.add("open");
+    };
+
+    window.toggleAIKeyBox = function () {
+      const b = document.getElementById("aiKeyBox");
+      b.style.display = b.style.display === "none" ? "block" : "none";
+    };
+
+    window.saveAIKey = function () {
+      const key = document.getElementById("aiApiKeyInp").value.trim();
+      if (!key) return alert("Please enter a valid Gemini API Key.");
+      localStorage.setItem(AI_KEY_STORAGE, key);
+      document.getElementById("aiKeyBox").style.display = "none";
+      alert("API Key saved locally on this device!");
+    };
+
+    function renderAIChat() {
+      const box = document.getElementById("aiChatBox");
+      if (!box) return;
+      if (aiHistory.length === 0) {
+        box.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12px; margin-top:30px;">Ask me to draft homework, notices, MCQs, or explanations for your students!</div>`;
+        return;
+      }
+      box.innerHTML = aiHistory.map(m => `
+        <div class="msg ${m.role === 'user' ? 'me' : 'other'}">
+          <div class="msg-meta">${m.role === 'user' ? 'You' : 'AI Assistant'}</div>
+          <div>${m.text}</div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.askAI = async function () {
+      const inp = document.getElementById("aiPromptInp");
+      const prompt = inp.value.trim();
+      const apiKey = localStorage.getItem(AI_KEY_STORAGE) || "";
+      if (!apiKey) {
+        document.getElementById("aiKeyBox").style.display = "block";
+        return alert("Please paste and save your Gemini API Key first.");
+      }
+      if (!prompt) return;
+
+      aiHistory.push({ role: "user", text: prompt });
+      inp.value = "";
+      aiHistory.push({ role: "ai", text: "Thinking..." });
+      renderAIChat();
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `You are a helpful AI assistant inside Javed Sir's Classes coaching app (India). Reply concisely and clearly.\n\nUser: ${prompt}` }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "No response received.";
+        aiHistory[aiHistory.length - 1] = { role: "ai", text: reply };
+      } catch (e) {
+        aiHistory[aiHistory.length - 1] = { role: "ai", text: "Error connecting to Gemini API. Check your key & internet." };
+      }
+      renderAIChat();
     };
 
     window.switchTab = function (name, btn) {
@@ -999,7 +1116,7 @@
           <div class="hero-banner">
             <div>
               <h2>Welcome, Javed Sir 👋</h2>
-              <p>Notices, Homework &amp; Results (Class 5–12), Fees &amp; Attendance.</p>
+              <p>Notices, Homework Files &amp; Results (Class 5–12), Fees &amp; AI.</p>
             </div>
             <div style="font-size:36px;">🎓</div>
           </div>
@@ -1038,8 +1155,8 @@
             <button type="button" class="quick-tile" onclick="switchTab('Study')">
               <div class="quick-icon grad-sky">📚</div><span>HW &amp; Results</span>
             </button>
-            <button type="button" class="quick-tile" onclick="switchTab('Chat')">
-              <div class="quick-icon grad-rose">💬</div><span>Group Chat</span>
+            <button type="button" class="quick-tile" onclick="openAIModal()">
+              <div class="quick-icon grad-rose">🤖</div><span>AI Assistant</span>
             </button>
             <button type="button" class="quick-tile" onclick="openRecordsWithFilter('absent')">
               <div class="quick-icon grad-emerald">✅</div><span>Attendance</span>
@@ -1100,9 +1217,7 @@
       const body = document.getElementById("ntBody").value.trim();
       if (!title || !body) return alert("Please enter both title and message.");
       cloudData.notices.unshift({
-        id: "n" + Date.now(),
-        title,
-        body,
+        id: "n" + Date.now(), title, body,
         date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
       });
       saveCloudData(); closeModal(); renderHome();
@@ -1135,7 +1250,7 @@
             </div>
             <div class="action-row">
               <button type="button" class="btn-soft" onclick="playLecture('${l.id}')">▶ Play Video</button>
-              ${hasVideo ? `<a class="btn-edit" style="text-decoration:none;" href="${localVideoBlobs[l.id]}" download="${l.title}.webm">⬇ Download</a>` : ""}
+              ${hasVideo ? `<a class="btn-edit" href="${localVideoBlobs[l.id]}" download="${l.title}.webm">⬇ Download</a>` : ""}
               ${isAdmin ? `<button type="button" class="btn-danger" onclick="deleteLecture('${l.id}')">🗑 Delete</button>` : ""}
             </div>
           </div>
@@ -1163,8 +1278,28 @@
       saveLocalVideos(); saveCloudData(); renderLectures(); renderHome();
     };
 
+    // HOMEWORK & RESULTS (Supports PDF, DOCX, Excel, PPT, Images)
+    function fileIcon(name = "") {
+      const ext = (name.split(".").pop() || "").toLowerCase();
+      if (ext === "pdf") return "📕";
+      if (["doc", "docx"].includes(ext)) return "📘";
+      if (["xls", "xlsx", "csv"].includes(ext)) return "📗";
+      if (["ppt", "pptx"].includes(ext)) return "📙";
+      if (["jpg", "jpeg", "png", "gif", "webp"].includes(ext)) return "🖼️";
+      return "📎";
+    }
+
     window.setStudyClass = function (cls) { studyClass = cls; renderStudy(); };
     window.setStudyTab = function (tab) { studyTab = tab; renderStudy(); };
+
+    window.previewHwImage = function (title, src) {
+      document.getElementById("modalContent").innerHTML = `
+        <h3 style="margin-bottom:10px;">${title}</h3>
+        <img src="${src}" style="width:100%; border-radius:14px;" />
+        <div style="margin-top:12px; text-align:right;"><button type="button" class="btn-soft" onclick="closeModal()">Close</button></div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    };
 
     function renderStudy() {
       const el = document.getElementById("screenStudy");
@@ -1183,14 +1318,27 @@
 
       const contentHTML = studyTab === "homework"
         ? (hwList.length === 0
-            ? `<div class="empty-state"><h3>No Homework for ${activeClass}</h3><p>${isAdmin ? 'Tap "+ Add Homework" to assign work for this class.' : 'Javed Sir has not posted homework for your class yet.'}</p></div>`
-            : hwList.map(h => `
-                <div class="card">
-                  <div class="row"><strong style="font-size:14px;">${h.subject}</strong><span class="badge badge-indigo">${h.dueDate || h.date}</span></div>
-                  <p style="font-size:13px; color:var(--text-muted); margin-top:6px; line-height:1.45;">${h.details}</p>
-                  ${isAdmin ? `<div style="margin-top:8px;"><button type="button" class="btn-danger" onclick="deleteHomework('${h.id}')">🗑 Delete</button></div>` : ""}
-                </div>
-              `).join(""))
+            ? `<div class="empty-state"><h3>No Homework for ${activeClass}</h3><p>${isAdmin ? 'Tap "+ Add Homework" to attach PDF, DOCX, Excel, PPT, or images.' : 'Javed Sir has not posted homework for your class yet.'}</p></div>`
+            : hwList.map(h => {
+                const isImg = h.fileType && h.fileType.startsWith("image/");
+                const attachHTML = h.fileData
+                  ? `
+                    ${isImg ? `<img class="hw-img-preview" src="${h.fileData}" alt="${h.fileName}" onclick="previewHwImage('${(h.fileName || 'Image').replace(/'/g, '')}', '${h.fileData}')" />` : ""}
+                    <div class="hw-file-box">
+                      <span style="font-size:12px; font-weight:700; word-break:break-all;">${fileIcon(h.fileName)} ${h.fileName || 'Attachment'}</span>
+                      <a class="btn-soft" href="${h.fileData}" download="${h.fileName || 'homework'}">⬇ Download</a>
+                    </div>
+                  `
+                  : "";
+                return `
+                  <div class="card">
+                    <div class="row"><strong style="font-size:14px;">${h.subject}</strong><span class="badge badge-indigo">${h.dueDate || h.date}</span></div>
+                    <p style="font-size:13px; color:var(--text-muted); margin-top:6px; line-height:1.45; white-space:pre-wrap;">${h.details}</p>
+                    ${attachHTML}
+                    ${isAdmin ? `<div style="margin-top:8px;"><button type="button" class="btn-danger" onclick="deleteHomework('${h.id}')">🗑 Delete</button></div>` : ""}
+                  </div>
+                `;
+              }).join(""))
         : (resList.length === 0
             ? `<div class="empty-state"><h3>No Results for ${activeClass}</h3><p>${isAdmin ? 'Tap "+ Add Result" to publish marks for this class.' : 'No test results uploaded for your class yet.'}</p></div>`
             : resList.map(r => `
@@ -1225,8 +1373,13 @@
       document.getElementById("modalContent").innerHTML = `
         <h3 style="margin-bottom:14px;">Add Homework (${studyClass})</h3>
         <div class="field"><label>Subject *</label><input id="hwSub" placeholder="e.g. Computer / Maths / Science" /></div>
-        <div class="field"><label>Homework Details *</label><textarea id="hwDet" rows="3" placeholder="e.g. Write Chapter 4 Q/A in notebook..."></textarea></div>
+        <div class="field"><label>Homework Details *</label><textarea id="hwDet" rows="3" placeholder="Write instructions or paste a Google Drive link..."></textarea></div>
         <div class="field"><label>Due Date</label><input id="hwDue" placeholder="e.g. 2 Jan 2027" /></div>
+        <div class="field">
+          <label>Attach File (PDF, DOCX, Excel, PPT, Image)</label>
+          <input type="file" id="hwFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,image/*" />
+          <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Recommended max size: ~2 MB for direct Firebase sync.</div>
+        </div>
         <div class="row"><button type="button" class="btn-soft" onclick="closeModal()">Cancel</button><button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveHomework()">Save</button></div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
@@ -1236,9 +1389,39 @@
       const subject = document.getElementById("hwSub").value.trim();
       const details = document.getElementById("hwDet").value.trim();
       const dueDate = document.getElementById("hwDue").value.trim();
+      const fileInp = document.getElementById("hwFile");
+      const file = fileInp && fileInp.files ? fileInp.files[0] : null;
+
       if (!subject || !details) return alert("Subject and Details are required.");
-      cloudData.homework.unshift({ id: "h" + Date.now(), className: studyClass, subject, details, dueDate: dueDate || "Soon", date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" }) });
-      saveCloudData(); closeModal(); renderStudy();
+
+      const finalize = (fileName, fileType, fileData) => {
+        cloudData.homework.unshift({
+          id: "h" + Date.now(),
+          className: studyClass,
+          subject,
+          details,
+          dueDate: dueDate || "Soon",
+          date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+          fileName: fileName || "",
+          fileType: fileType || "",
+          fileData: fileData || ""
+        });
+        saveCloudData();
+        closeModal();
+        renderStudy();
+      };
+
+      if (file) {
+        if (file.size > 2.5 * 1024 * 1024) {
+          alert("File is larger than 2.5 MB. Please compress it or paste a Google Drive link in Details.");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => finalize(file.name, file.type, reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        finalize("", "", "");
+      }
     };
 
     window.deleteHomework = function (id) {
@@ -1303,8 +1486,7 @@
       if (!txt) return;
       cloudData.chats[activeThread] = normalizeArray(cloudData.chats[activeThread]);
       cloudData.chats[activeThread].push({
-        from: localPrefs.session.name,
-        text: txt,
+        from: localPrefs.session.name, text: txt,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
       inp.value = ""; saveCloudData(); renderChat();
