@@ -497,7 +497,6 @@
       outline: none;
     }
 
-    /* Floating AI Assistant Button (Admin only) */
     .ai-fab {
       position: fixed;
       right: max(16px, calc(50% - 204px));
@@ -1278,7 +1277,6 @@
       saveLocalVideos(); saveCloudData(); renderLectures(); renderHome();
     };
 
-    // HOMEWORK & RESULTS (Supports PDF, DOCX, Excel, PPT, Images)
     function fileIcon(name = "") {
       const ext = (name.split(".").pop() || "").toLowerCase();
       if (ext === "pdf") return "📕";
