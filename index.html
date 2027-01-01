@@ -115,7 +115,25 @@
       place-items: center;
       box-shadow: 0 6px 14px rgba(236, 72, 153, 0.35);
       flex-shrink: 0;
+      overflow: hidden;
     }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
+      color: #fff;
+      font-weight: 900;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+    }
+
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
     .brand-title { font-size: 16px; font-weight: 800; line-height: 1.2; }
 
@@ -194,9 +212,7 @@
       margin-bottom: 16px;
     }
 
-    .role-tabs.three {
-      grid-template-columns: 1fr 1fr 1fr;
-    }
+    .role-tabs.three { grid-template-columns: 1fr 1fr 1fr; }
 
     .role-tab {
       border: none;
@@ -304,6 +320,17 @@
       text-decoration: none;
     }
 
+    .btn-warn {
+      border: none;
+      background: rgba(245, 158, 11, 0.2);
+      color: #b45309;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .btn-danger {
       border: none;
       background: rgba(244, 63, 94, 0.15);
@@ -340,9 +367,7 @@
       gap: 12px;
     }
 
-    .hero-banner.teacher-hero {
-      background: linear-gradient(135deg, #0d9488, #0284c7);
-    }
+    .hero-banner.teacher-hero { background: linear-gradient(135deg, #0d9488, #0284c7); }
 
     .hero-banner h2 { font-size: 19px; font-weight: 900; }
     .hero-banner p { font-size: 12px; opacity: 0.94; margin-top: 4px; line-height: 1.4; }
@@ -438,7 +463,13 @@
       box-shadow: var(--shadow);
     }
 
+    .card.blocked-card {
+      border: 1.5px solid #f43f5e;
+      opacity: 0.92;
+    }
+
     .notice-card { border-left: 4px solid #f59e0b; }
+    .log-card { border-left: 4px solid #6366f1; }
 
     .hw-file-box {
       margin-top: 10px;
@@ -731,6 +762,7 @@
             </div>
           </div>
           <div class="header-actions">
+            <button type="button" class="icon-btn" id="profileBtn" onclick="openMyProfileModal()" title="My Profile" style="display:none;">👤</button>
             <button type="button" class="icon-btn" id="adminCredsBtn" onclick="openAdminCredsModal()" title="Change Admin ID / Password" style="display:none;">🔑</button>
             <button type="button" class="icon-btn" onclick="toggleTheme()" title="Theme" id="themeBtn">🌙</button>
             <button type="button" class="icon-btn" onclick="doLogout()" title="Logout">🚪</button>
@@ -791,8 +823,8 @@
     const db = getDatabase(app);
     const dataRef = ref(db, "javedClassesData");
 
-    const LOCAL_KEY = "javed_classes_session_v18";
-    const CACHE_KEY = "javed_classes_cache_v18";
+    const LOCAL_KEY = "javed_classes_session_v19";
+    const CACHE_KEY = "javed_classes_cache_v19";
     const VIDEO_STORE_KEY = "javed_classes_local_videos_v2";
     const AI_KEY_STORAGE = "javed_classes_gemini_key";
 
@@ -810,6 +842,7 @@
       homework: [],
       projects: [],
       results: [],
+      activityLogs: [],
       chats: {
         group: [
           { from: "Javed Sir", text: "Welcome to Javed Sir's Classes! All class updates will appear here.", time: "Now" }
@@ -824,12 +857,13 @@
     let publicLoginRole = "student";
     let activeThread = "group";
     let recordFilter = "all";
-    let recordTab = "students"; // Admin can switch between students & teachers
+    let recordTab = "students"; // students | teachers | logs
     let studyClass = "Class 5";
     let studyTab = "homework"; // homework | projects | results
     let visiblePasswords = {};
     let visibleTeacherPasswords = {};
     let aiHistory = [];
+    let pendingProfilePhoto = null;
 
     function loadLocalPrefs() {
       try {
@@ -877,6 +911,7 @@
           homework: normalizeArray(p.homework),
           projects: normalizeArray(p.projects),
           results: normalizeArray(p.results),
+          activityLogs: normalizeArray(p.activityLogs),
           chats: p.chats && typeof p.chats === "object" ? p.chats : structuredClone(DEFAULT_CLOUD.chats)
         };
       } catch {
@@ -888,8 +923,47 @@
       localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData));
       set(dataRef, cloudData).catch(err => {
         console.error("Firebase write error:", err);
-        alert("Could not sync to Firebase. If you attached a very large file, please use a smaller file (under 2 MB).");
+        alert("Could not sync to Firebase. Please use a smaller file/photo if attached.");
       });
+    }
+
+    function logActivity(actorName, actorRole, details) {
+      cloudData.activityLogs = normalizeArray(cloudData.activityLogs);
+      cloudData.activityLogs.unshift({
+        id: "log" + Date.now(),
+        actor: actorName,
+        role: actorRole,
+        details,
+        time: new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+      });
+      if (cloudData.activityLogs.length > 100) cloudData.activityLogs = cloudData.activityLogs.slice(0, 100);
+    }
+
+    function avatarHTML(photo, name, size = 48) {
+      const initial = (name || "U").trim().charAt(0).toUpperCase();
+      if (photo) return `<div class="avatar" style="width:${size}px;height:${size}px;"><img src="${photo}" alt="${initial}" /></div>`;
+      return `<div class="avatar" style="width:${size}px;height:${size}px;">${initial}</div>`;
+    }
+
+    // Compress uploaded profile photo so it syncs fast in Firebase
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxDim = 220;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     onValue(dataRef, (snapshot) => {
@@ -904,9 +978,21 @@
           homework: normalizeArray(val.homework),
           projects: normalizeArray(val.projects),
           results: normalizeArray(val.results),
+          activityLogs: normalizeArray(val.activityLogs),
           chats: val.chats && typeof val.chats === "object" ? val.chats : structuredClone(DEFAULT_CLOUD.chats)
         };
         localStorage.setItem(CACHE_KEY, JSON.stringify(cloudData));
+
+        // If logged-in student gets blocked in real-time, force logout
+        if (localPrefs.session && localPrefs.session.role === "student") {
+          const me = cloudData.students.find(s => s.id === localPrefs.session.studentId);
+          if (me && me.blocked) {
+            alert("Your account has been temporarily blocked by Admin.");
+            window.doLogout();
+            return;
+          }
+        }
+
         if (localPrefs.session) {
           renderHome();
           renderStudy();
@@ -917,20 +1003,17 @@
       }
     });
 
-    // Helper: Get classes allowed for current user
     function getAllowedClasses() {
       if (!localPrefs.session) return ALL_CLASSES;
       if (localPrefs.session.role === "admin") return ALL_CLASSES;
       if (localPrefs.session.role === "teacher") {
         const t = cloudData.teachers.find(x => x.id === localPrefs.session.teacherId);
-        const list = t && Array.isArray(t.classes) && t.classes.length > 0 ? t.classes : ALL_CLASSES;
-        return list;
+        return (t && Array.isArray(t.classes) && t.classes.length > 0) ? t.classes : ALL_CLASSES;
       }
       const st = cloudData.students.find(x => x.id === localPrefs.session.studentId);
       return [st ? st.className : (localPrefs.session.className || "Class 10")];
     }
 
-    // 1-CLICK WHATSAPP HELPERS
     function cleanPhone(phone) {
       let digits = String(phone || "").replace(/\D/g, "");
       if (digits.length === 10) digits = "91" + digits;
@@ -957,11 +1040,12 @@
       } else if (type === "report") {
         msg = `📊 *Progress Report – Javed Sir's Classes*\nDate: ${today}\n\n• *Student:* ${s.name}\n• *Class:* ${s.className}\n• *Attendance:* ${s.attendance}% (${s.presentToday ? "Present today" : "Absent today"})\n• *Fee Status:* ${s.feeStatus} (₹${s.feeAmount}/month)\n• *Remark:* ${s.remark || "Good progress."}\n\n– Javed Sir's Classes`;
       }
-      if (!s.phone) {
+      const targetPhone = s.fatherPhone || s.phone || "";
+      if (!targetPhone) {
         if (confirm(`${s.name} ka WhatsApp number saved nahi hai.\nOK dabayein WhatsApp par contact khud choose karne ke liye.`)) openWhatsApp("", msg);
         return;
       }
-      openWhatsApp(s.phone, msg);
+      openWhatsApp(targetPhone, msg);
     };
 
     window.sendResultWA = function (resId) {
@@ -972,7 +1056,7 @@
              (s.className || "").toLowerCase() === (r.className || "").toLowerCase()
       );
       const msg = `🏆 *Test Result – Javed Sir's Classes*\n\n• *Student:* ${r.studentName}\n• *Class:* ${r.className}\n• *Exam:* ${r.exam}\n• *Subject:* ${r.subject}\n• *Marks / Grade:* ${r.marks}\n\nKeep up the great work!\n– Javed Sir's Classes`;
-      openWhatsApp(st ? st.phone : "", msg);
+      openWhatsApp(st ? (st.fatherPhone || st.phone || "") : "", msg);
     };
 
     function applyTheme() {
@@ -994,7 +1078,6 @@
       else { inp.type = "password"; btn.textContent = "👁"; }
     };
 
-    // PUBLIC LOGIN (Student & Teacher)
     window.selectPublicRole = function (role) {
       publicLoginRole = role;
       document.getElementById("tabStudent").classList.toggle("active", role === "student");
@@ -1046,6 +1129,10 @@
           s => (s.loginId || "").toLowerCase() === user.toLowerCase() && (s.password || "") === pass
         );
         if (!found) { err.textContent = "Invalid Student Login ID or Password."; return; }
+        if (found.blocked) {
+          err.textContent = "🚫 Your account is temporarily blocked. Please contact Admin.";
+          return;
+        }
         localPrefs.session = { role: "student", name: found.name, studentId: found.id, className: found.className };
         studyClass = found.className;
       }
@@ -1108,7 +1195,7 @@
             { s: "Study", ico: "📚", label: "Study" },
             { s: "Chat", ico: "💬", label: "Chat" },
             { s: "Lectures", ico: "🎬", label: "Videos" },
-            { s: "Records", ico: "📋", label: "Profile" }
+            { s: "Records", ico: "👤", label: "Profile" }
           ];
 
       nav.innerHTML = items.map(it =>
@@ -1128,6 +1215,7 @@
         : `${localPrefs.session.name} • Live Sync`;
       document.getElementById("adminCredsBtn").style.display = role === "admin" ? "grid" : "none";
       document.getElementById("aiFabBtn").style.display = role === "admin" ? "grid" : "none";
+      document.getElementById("profileBtn").style.display = role !== "admin" ? "grid" : "none";
 
       renderBottomNav();
       renderHome();
@@ -1140,6 +1228,102 @@
         : "Home";
       switchTab(validTab);
     }
+
+    // SELF-SERVICE PROFILE EDIT (Student & Teacher)
+    window.openMyProfileModal = function () {
+      const role = localPrefs.session?.role;
+      if (!role || role === "admin") return;
+      const user = role === "student"
+        ? cloudData.students.find(s => s.id === localPrefs.session.studentId)
+        : cloudData.teachers.find(t => t.id === localPrefs.session.teacherId);
+      if (!user) return;
+      pendingProfilePhoto = user.photo || "";
+
+      document.getElementById("modalContent").innerHTML = `
+        <h3 style="margin-bottom:12px;">👤 Edit My Profile</h3>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+          <div id="myPhotoPreview">${avatarHTML(pendingProfilePhoto, user.name, 58)}</div>
+          <div style="flex:1;">
+            <label style="font-size:11.5px; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;">Profile Photo</label>
+            <input type="file" id="myPhotoInp" accept="image/*" style="font-size:12px;" />
+          </div>
+        </div>
+        <div class="field"><label>Full Name *</label><input id="mpName" value="${user.name || ''}" /></div>
+        <div class="field"><label>Address</label><textarea id="mpAddr" rows="2" placeholder="Enter your address">${user.address || ''}</textarea></div>
+        <div class="two-col">
+          <div class="field"><label>My WhatsApp No.</label><input id="mpPhone" type="tel" value="${user.phone || ''}" placeholder="10 digits" /></div>
+          <div class="field"><label>Father's WhatsApp No.</label><input id="mpFatherPhone" type="tel" value="${user.fatherPhone || ''}" placeholder="10 digits" /></div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label>Login ID *</label><input id="mpLoginId" value="${user.loginId || ''}" /></div>
+          <div class="field">
+            <label>Password *</label>
+            <div class="pass-wrap">
+              <input type="password" id="mpPass" value="${user.password || ''}" />
+              <button type="button" class="pass-toggle" onclick="toggleFieldPass('mpPass', this)">👁</button>
+            </div>
+          </div>
+        </div>
+        <p id="mpErr" style="color:#e11d48; font-size:12px; margin-bottom:10px; font-weight:700;"></p>
+        <div class="row">
+          <button type="button" class="btn-soft" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveMyProfile()">Save Changes</button>
+        </div>
+      `;
+      document.getElementById("myPhotoInp").addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        compressImageFile(f, (dataUrl) => {
+          pendingProfilePhoto = dataUrl;
+          document.getElementById("myPhotoPreview").innerHTML = avatarHTML(dataUrl, user.name, 58);
+        });
+      });
+      document.getElementById("modalBackdrop").classList.add("open");
+    };
+
+    window.saveMyProfile = function () {
+      const role = localPrefs.session?.role;
+      const user = role === "student"
+        ? cloudData.students.find(s => s.id === localPrefs.session.studentId)
+        : cloudData.teachers.find(t => t.id === localPrefs.session.teacherId);
+      if (!user) return;
+
+      const name = document.getElementById("mpName").value.trim();
+      const address = document.getElementById("mpAddr").value.trim();
+      const phone = document.getElementById("mpPhone").value.trim();
+      const fatherPhone = document.getElementById("mpFatherPhone").value.trim();
+      const loginId = document.getElementById("mpLoginId").value.trim();
+      const password = document.getElementById("mpPass").value.trim();
+      const err = document.getElementById("mpErr");
+
+      if (!name || !loginId || !password) { err.textContent = "Name, Login ID & Password are required."; return; }
+      const activeAdmin = cloudData.adminAuth || DEFAULT_ADMIN_AUTH;
+      if (loginId.toLowerCase() === activeAdmin.id.toLowerCase()) { err.textContent = "This ID is reserved for Admin."; return; }
+
+      const changes = [];
+      if (name !== (user.name || "")) changes.push(`Name: "${user.name}" → "${name}"`);
+      if (address !== (user.address || "")) changes.push(`Address updated`);
+      if (phone !== (user.phone || "")) changes.push(`Phone: "${user.phone || 'none'}" → "${phone}"`);
+      if (fatherPhone !== (user.fatherPhone || "")) changes.push(`Father WA: "${user.fatherPhone || 'none'}" → "${fatherPhone}"`);
+      if (loginId !== (user.loginId || "")) changes.push(`ID: "${user.loginId}" → "${loginId}"`);
+      if (password !== (user.password || "")) changes.push(`Password changed`);
+      if ((pendingProfilePhoto || "") !== (user.photo || "")) changes.push(`Profile photo updated`);
+
+      Object.assign(user, { name, address, phone, fatherPhone, loginId, password, photo: pendingProfilePhoto || "" });
+      localPrefs.session.name = name;
+      saveLocalPrefs();
+
+      if (changes.length > 0) {
+        logActivity(name, role === "teacher" ? "Teacher" : "Student", changes.join(" | "));
+      }
+      saveCloudData();
+      closeModal();
+      document.getElementById("headerRoleText").textContent =
+        role === "teacher" ? `Teacher: ${name}` : `${name} • Live Sync`;
+      renderHome();
+      renderRecords();
+      alert("Profile updated successfully!");
+    };
 
     // ADMIN CREDENTIALS
     window.openAdminCredsModal = function () {
@@ -1327,7 +1511,7 @@
           <div class="hero-banner">
             <div>
               <h2>Welcome, Javed Sir 👋</h2>
-              <p>Manage Teachers, Students, Fees, Homework &amp; Projects.</p>
+              <p>Manage Teachers, Students, Block/Unblock &amp; Activity Logs.</p>
             </div>
             <div style="font-size:36px;">🎓</div>
           </div>
@@ -1348,10 +1532,10 @@
               <div class="stat-value">₹${dueAmt}</div>
               <div class="stat-sub">1-click WhatsApp</div>
             </div>
-            <div class="stat-card grad-sky">
-              <div class="stat-label">HOMEWORK &amp; PROJ</div>
-              <div class="stat-value">${cloudData.homework.length + cloudData.projects.length}</div>
-              <div class="stat-sub">Uploaded items</div>
+            <div class="stat-card grad-amber">
+              <div class="stat-label">ACTIVITY LOGS</div>
+              <div class="stat-value">${cloudData.activityLogs.length}</div>
+              <div class="stat-sub">Profile changes</div>
             </div>
           </div>
 
@@ -1363,8 +1547,8 @@
             <button type="button" class="quick-tile" onclick="openStudentModal()">
               <div class="quick-icon grad-sky">➕</div><span>Add Student</span>
             </button>
-            <button type="button" class="quick-tile" onclick="openNoticeModal()">
-              <div class="quick-icon grad-amber">📌</div><span>Post Notice</span>
+            <button type="button" class="quick-tile" onclick="openRecordsWithFilter('all', 'logs')">
+              <div class="quick-icon grad-amber">📋</div><span>View Logs</span>
             </button>
             <button type="button" class="quick-tile" onclick="switchTab('Study')">
               <div class="quick-icon grad-emerald">📚</div><span>HW &amp; Projects</span>
@@ -1390,7 +1574,7 @@
               <h2>Hello, ${localPrefs.session.name} 👋</h2>
               <p>${t ? t.subject : 'Teacher'} • ${allowed.join(', ')}</p>
             </div>
-            <div style="font-size:36px;">👨‍🏫</div>
+            ${avatarHTML(t?.photo, localPrefs.session.name, 52)}
           </div>
 
           <div class="stats-grid">
@@ -1414,8 +1598,8 @@
             <button type="button" class="quick-tile" onclick="studyTab='projects'; switchTab('Study'); renderStudy();">
               <div class="quick-icon grad-purple">🧪</div><span>Projects</span>
             </button>
-            <button type="button" class="quick-tile" onclick="switchTab('Records')">
-              <div class="quick-icon grad-emerald">✅</div><span>Attendance</span>
+            <button type="button" class="quick-tile" onclick="openMyProfileModal()">
+              <div class="quick-icon grad-amber">👤</div><span>My Profile</span>
             </button>
           </div>
           ${noticeHeader}${noticesHTML}
@@ -1429,7 +1613,7 @@
               <h2>Hello, ${me.name} 👋</h2>
               <p>${me.className} • ID: ${me.loginId}</p>
             </div>
-            <div style="font-size:36px;">📚</div>
+            ${avatarHTML(me.photo, me.name, 52)}
           </div>
           <div class="stats-grid">
             <div class="stat-card grad-emerald">
@@ -1584,7 +1768,7 @@
       };
 
       const contentHTML = studyTab === "homework"
-        ? (hwList.length === 0 ? `<div class="empty-state"><h3>No Homework for ${studyClass}</h3><p>${canEdit ? 'Tap "+ Add Homework" to upload.' : 'Nothing posted yet.'}</p></div>` : hwList.map(h => renderFileItem(h, "homework")).join(""))
+        ? (hwList.length === 0 ? `<div class="empty-state"><h3>No Homework for ${studyClass}</h3><p>${canEdit ? 'Tap "+ Add HW" to upload.' : 'Nothing posted yet.'}</p></div>` : hwList.map(h => renderFileItem(h, "homework")).join(""))
         : studyTab === "projects"
         ? (projList.length === 0 ? `<div class="empty-state"><h3>No Projects for ${studyClass}</h3><p>${canEdit ? 'Tap "+ Add Project" to upload.' : 'Nothing posted yet.'}</p></div>` : projList.map(p => renderFileItem(p, "project")).join(""))
         : (resList.length === 0 ? `<div class="empty-state"><h3>No Reports/Results for ${studyClass}</h3><p>${canEdit ? 'Tap "+ Upload Report" to add marks.' : 'No test results yet.'}</p></div>`
@@ -1745,6 +1929,12 @@
     window.toggleShowPass = function (id) { visiblePasswords[id] = !visiblePasswords[id]; renderRecords(); };
     window.toggleShowTPass = function (id) { visibleTeacherPasswords[id] = !visibleTeacherPasswords[id]; renderRecords(); };
 
+    window.clearActivityLogs = function () {
+      if (!confirm("Clear all activity logs?")) return;
+      cloudData.activityLogs = [];
+      saveCloudData(); renderRecords(); renderHome();
+    };
+
     function renderRecords() {
       const el = document.getElementById("screenRecords");
       if (!localPrefs.session) return;
@@ -1752,11 +1942,36 @@
 
       if (role === "admin") {
         const tabsHTML = `
-          <div class="role-tabs">
+          <div class="role-tabs three">
             <button type="button" class="role-tab ${recordTab === 'students' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'students')">Students (${cloudData.students.length})</button>
             <button type="button" class="role-tab ${recordTab === 'teachers' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'teachers')">Teachers (${cloudData.teachers.length})</button>
+            <button type="button" class="role-tab ${recordTab === 'logs' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'logs')">📋 Logs (${cloudData.activityLogs.length})</button>
           </div>
         `;
+
+        if (recordTab === "logs") {
+          const lHeader = `
+            ${tabsHTML}
+            <div class="section-title">
+              <span>Profile Change Logs</span>
+              ${cloudData.activityLogs.length > 0 ? `<button type="button" class="btn-danger" onclick="clearActivityLogs()">Clear</button>` : ""}
+            </div>
+          `;
+          if (cloudData.activityLogs.length === 0) {
+            el.innerHTML = lHeader + `<div class="empty-state"><h3>No Activity Yet</h3><p>Whenever a student or teacher updates their photo, address, phone, ID or password, it will show up here.</p></div>`;
+            return;
+          }
+          el.innerHTML = lHeader + cloudData.activityLogs.map(log => `
+            <div class="card log-card">
+              <div class="row">
+                <strong>${log.actor} <span class="badge ${log.role === 'Teacher' ? 'badge-teal' : 'badge-indigo'}">${log.role}</span></strong>
+                <span style="font-size:10.5px; color:var(--text-muted);">${log.time}</span>
+              </div>
+              <p style="font-size:12px; color:var(--text-muted); margin-top:6px; line-height:1.45;">${log.details}</p>
+            </div>
+          `).join("");
+          return;
+        }
 
         if (recordTab === "teachers") {
           const tHeader = `
@@ -1775,9 +1990,13 @@
             return `
               <div class="card">
                 <div class="row">
-                  <div>
-                    <strong>${t.name}</strong>
-                    <div style="font-size:11.5px; color:var(--text-muted);">${t.subject || 'Faculty'} • ${(t.classes || []).join(', ')}</div>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    ${avatarHTML(t.photo, t.name, 44)}
+                    <div>
+                      <strong>${t.name}</strong>
+                      <div style="font-size:11.5px; color:var(--text-muted);">${t.subject || 'Faculty'} • ${(t.classes || []).join(', ')}</div>
+                      <div style="font-size:11px; color:var(--text-muted);">📱 ${t.phone || '—'} ${t.address ? `• 📍 ${t.address}` : ''}</div>
+                    </div>
                   </div>
                   <span class="badge badge-teal">Teacher</span>
                 </div>
@@ -1800,33 +2019,40 @@
           ? cloudData.students.filter(s => s.feeStatus === "Due")
           : recordFilter === "absent"
             ? cloudData.students.filter(s => !s.presentToday)
-            : cloudData.students;
+            : recordFilter === "blocked"
+              ? cloudData.students.filter(s => !!s.blocked)
+              : cloudData.students;
 
         const header = `
           ${tabsHTML}
           <div class="section-title">
-            <span>${recordFilter === 'due' ? 'Fees Due' : recordFilter === 'absent' ? 'Absent Today' : 'Students'} (${listToShow.length})</span>
+            <span>${recordFilter === 'due' ? 'Fees Due' : recordFilter === 'absent' ? 'Absent' : recordFilter === 'blocked' ? 'Blocked' : 'Students'} (${listToShow.length})</span>
             <button type="button" class="btn-primary" style="width:auto; padding:8px 14px; font-size:12px;" onclick="openStudentModal()">+ Add Student</button>
           </div>
           <div class="filter-chips">
             <button type="button" class="filter-chip ${recordFilter === 'all' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'students')">All (${cloudData.students.length})</button>
             <button type="button" class="filter-chip ${recordFilter === 'absent' ? 'active' : ''}" onclick="openRecordsWithFilter('absent', 'students')">Absent</button>
             <button type="button" class="filter-chip ${recordFilter === 'due' ? 'active' : ''}" onclick="openRecordsWithFilter('due', 'students')">Fees Due</button>
+            <button type="button" class="filter-chip ${recordFilter === 'blocked' ? 'active' : ''}" onclick="openRecordsWithFilter('blocked', 'students')">Blocked</button>
           </div>
         `;
         if (listToShow.length === 0) {
-          el.innerHTML = header + `<div class="empty-state"><h3>No Matching Students</h3><p>Add students with ID, Password &amp; WhatsApp number.</p></div>`;
+          el.innerHTML = header + `<div class="empty-state"><h3>No Matching Students</h3><p>Add students with ID, Password &amp; WhatsApp numbers.</p></div>`;
           return;
         }
         el.innerHTML = header + listToShow.map(s => {
           const isShown = !!visiblePasswords[s.id];
           return `
-            <div class="card">
+            <div class="card ${s.blocked ? 'blocked-card' : ''}">
               <div class="row">
-                <div>
-                  <strong>${s.name}</strong>
-                  <div style="font-size:11.5px; color:var(--text-muted);">${s.className} • Att: ${s.attendance}% • ₹${s.feeAmount}</div>
-                  <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">📱 ${s.phone || 'No WhatsApp number'}</div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  ${avatarHTML(s.photo, s.name, 46)}
+                  <div>
+                    <strong>${s.name} ${s.blocked ? '<span class="badge badge-rose">BLOCKED</span>' : ''}</strong>
+                    <div style="font-size:11.5px; color:var(--text-muted);">${s.className} • Att: ${s.attendance}% • ₹${s.feeAmount}</div>
+                    <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">📱 ${s.phone || '—'} | Father: ${s.fatherPhone || '—'}</div>
+                    ${s.address ? `<div style="font-size:11px; color:var(--text-muted);">📍 ${s.address}</div>` : ''}
+                  </div>
                 </div>
                 <span class="badge ${s.feeStatus === 'Paid' ? 'badge-green' : 'badge-rose'}">${s.feeStatus}</span>
               </div>
@@ -1837,6 +2063,7 @@
               <div class="action-row">
                 <button type="button" class="btn-soft" onclick="toggleAtt('${s.id}')">${s.presentToday ? 'Mark Absent' : 'Mark Present'}</button>
                 <button type="button" class="btn-soft" onclick="toggleFee('${s.id}')">${s.feeStatus === 'Paid' ? 'Mark Due' : 'Mark Paid'}</button>
+                <button type="button" class="btn-warn" onclick="toggleBlockStudent('${s.id}')">${s.blocked ? '✅ Unblock' : '🚫 Block'}</button>
                 <button type="button" class="btn-edit" onclick="openStudentModal('${s.id}')">✏️ Edit</button>
                 <button type="button" class="btn-danger" onclick="deleteStudent('${s.id}')">🗑 Delete</button>
               </div>
@@ -1849,7 +2076,6 @@
           `;
         }).join("");
       } else if (role === "teacher") {
-        // Teacher Attendance Marking View (NO Fees or Admin settings)
         const allowed = getAllowedClasses();
         const myStudents = cloudData.students.filter(s => allowed.includes(s.className));
         const header = `<div class="section-title"><span>Attendance Marking (${myStudents.length})</span></div>`;
@@ -1860,9 +2086,12 @@
         el.innerHTML = header + myStudents.map(s => `
           <div class="card">
             <div class="row">
-              <div>
-                <strong>${s.name}</strong>
-                <div style="font-size:11.5px; color:var(--text-muted);">${s.className} • Attendance: ${s.attendance}%</div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                ${avatarHTML(s.photo, s.name, 42)}
+                <div>
+                  <strong>${s.name}</strong>
+                  <div style="font-size:11.5px; color:var(--text-muted);">${s.className} • Att: ${s.attendance}%</div>
+                </div>
               </div>
               <span class="badge ${s.presentToday ? 'badge-green' : 'badge-rose'}">${s.presentToday ? 'Present' : 'Absent'}</span>
             </div>
@@ -1876,11 +2105,43 @@
       } else {
         const me = cloudData.students.find(s => s.id === localPrefs.session.studentId);
         if (!me) return;
-        el.innerHTML = `<div class="section-title"><span>My Academic Record</span></div><div class="card"><strong>${me.name}</strong> (${me.className})<p style="font-size:13px; margin-top:8px;"><strong>Attendance:</strong> ${me.attendance}%</p><p style="font-size:13px; margin-top:5px;"><strong>Fees:</strong> ${me.feeStatus} (₹${me.feeAmount})</p><p style="font-size:13px; margin-top:5px;"><strong>Remark:</strong> "${me.remark}"</p></div>`;
+        el.innerHTML = `
+          <div class="section-title">
+            <span>My Profile</span>
+            <button type="button" class="btn-primary" style="width:auto; padding:7px 14px; font-size:12px;" onclick="openMyProfileModal()">✏️ Edit Profile</button>
+          </div>
+          <div class="card">
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:12px;">
+              ${avatarHTML(me.photo, me.name, 62)}
+              <div>
+                <strong style="font-size:16px;">${me.name}</strong>
+                <div style="font-size:12px; color:var(--text-muted);">${me.className} • ID: ${me.loginId}</div>
+              </div>
+            </div>
+            <p style="font-size:13px; margin-top:6px;"><strong>📍 Address:</strong> ${me.address || 'Not added'}</p>
+            <p style="font-size:13px; margin-top:5px;"><strong>📱 My WhatsApp:</strong> ${me.phone || 'Not added'}</p>
+            <p style="font-size:13px; margin-top:5px;"><strong>👨 Father's WhatsApp:</strong> ${me.fatherPhone || 'Not added'}</p>
+            <p style="font-size:13px; margin-top:8px;"><strong>Attendance:</strong> ${me.attendance}%</p>
+            <p style="font-size:13px; margin-top:5px;"><strong>Fees:</strong> ${me.feeStatus} (₹${me.feeAmount})</p>
+            <p style="font-size:13px; margin-top:5px;"><strong>Remark:</strong> "${me.remark}"</p>
+          </div>
+        `;
       }
     }
 
-    // TEACHER CRUD (Admin only)
+    window.toggleBlockStudent = function (id) {
+      if (localPrefs.session.role !== "admin") return;
+      const s = cloudData.students.find(x => x.id === id);
+      if (!s) return;
+      const next = !s.blocked;
+      const ok = confirm(next ? `Temporarily block ${s.name}? They will not be able to login.` : `Unblock ${s.name}?`);
+      if (!ok) return;
+      s.blocked = next;
+      logActivity("Admin", "Admin", `${next ? 'Blocked' : 'Unblocked'} student ${s.name}`);
+      saveCloudData(); renderRecords(); renderHome();
+    };
+
+    // TEACHER CRUD
     window.openTeacherModal = function (editId = null) {
       const t = editId ? cloudData.teachers.find(x => x.id === editId) : null;
       const selClasses = t && Array.isArray(t.classes) ? t.classes : ["Class 8", "Class 9", "Class 10"];
@@ -1888,9 +2149,10 @@
         <h3 style="margin-bottom:14px;">${t ? 'Edit Teacher' : 'Add New Teacher'}</h3>
         <div class="field"><label>Teacher Name *</label><input id="tName" value="${t ? t.name : ''}" placeholder="e.g. Rahul Sir" /></div>
         <div class="two-col">
-          <div class="field"><label>Subject *</label><input id="tSub" value="${t ? (t.subject || '') : ''}" placeholder="e.g. Maths / Science" /></div>
-          <div class="field"><label>WhatsApp Number</label><input id="tPhone" type="tel" value="${t ? (t.phone || '') : ''}" placeholder="10 digits" /></div>
+          <div class="field"><label>Subject *</label><input id="tSub" value="${t ? (t.subject || '') : ''}" placeholder="e.g. Maths" /></div>
+          <div class="field"><label>WhatsApp No.</label><input id="tPhone" type="tel" value="${t ? (t.phone || '') : ''}" placeholder="10 digits" /></div>
         </div>
+        <div class="field"><label>Address</label><input id="tAddr" value="${t ? (t.address || '') : ''}" placeholder="Address" /></div>
         <div class="two-col">
           <div class="field"><label>Login ID *</label><input id="tLoginId" value="${t ? (t.loginId || '') : ''}" /></div>
           <div class="field"><label>Password *</label><input id="tPass" value="${t ? (t.password || '') : ''}" /></div>
@@ -1910,6 +2172,7 @@
       const name = document.getElementById("tName").value.trim();
       const subject = document.getElementById("tSub").value.trim();
       const phone = document.getElementById("tPhone").value.trim();
+      const address = document.getElementById("tAddr").value.trim();
       const loginId = document.getElementById("tLoginId").value.trim();
       const password = document.getElementById("tPass").value.trim();
       const classes = Array.from(document.querySelectorAll('input[name="tCls"]:checked')).map(el => el.value);
@@ -1920,9 +2183,9 @@
 
       if (editId) {
         const t = cloudData.teachers.find(x => x.id === editId);
-        if (t) Object.assign(t, { name, subject, phone, loginId, password, classes });
+        if (t) Object.assign(t, { name, subject, phone, address, loginId, password, classes });
       } else {
-        cloudData.teachers.push({ id: "t" + Date.now(), name, subject, phone, loginId, password, classes });
+        cloudData.teachers.push({ id: "t" + Date.now(), name, subject, phone, address, loginId, password, classes, photo: "" });
       }
       saveCloudData(); closeModal(); renderHome(); renderRecords();
     };
@@ -1962,7 +2225,11 @@
       document.getElementById("modalContent").innerHTML = `
         <h3 style="margin-bottom:14px;">${st ? 'Edit Student' : 'Add New Student'}</h3>
         <div class="field"><label>Full Name *</label><input id="stName" value="${st ? st.name : ''}" /></div>
-        <div class="field"><label>WhatsApp Number (10 digits)</label><input id="stPhone" type="tel" value="${st ? (st.phone || '') : ''}" placeholder="e.g. 9876543210" /></div>
+        <div class="field"><label>Address</label><input id="stAddr" value="${st ? (st.address || '') : ''}" placeholder="Full address" /></div>
+        <div class="two-col">
+          <div class="field"><label>Student WhatsApp</label><input id="stPhone" type="tel" value="${st ? (st.phone || '') : ''}" placeholder="10 digits" /></div>
+          <div class="field"><label>Father's WhatsApp</label><input id="stFatherPhone" type="tel" value="${st ? (st.fatherPhone || '') : ''}" placeholder="10 digits" /></div>
+        </div>
         <div class="two-col">
           <div class="field"><label>Class</label>
             <select id="stClass">${ALL_CLASSES.map(c => `<option value="${c}" ${st && st.className === c ? 'selected' : (!st && c === 'Class 10' ? 'selected' : '')}>${c}</option>`).join("")}</select>
@@ -1982,7 +2249,9 @@
 
     window.saveStudent = function (editId) {
       const name = document.getElementById("stName").value.trim();
+      const address = document.getElementById("stAddr").value.trim();
       const phone = document.getElementById("stPhone").value.trim();
+      const fatherPhone = document.getElementById("stFatherPhone").value.trim();
       const className = document.getElementById("stClass").value;
       const feeAmount = Number(document.getElementById("stFee").value) || 0;
       const loginId = document.getElementById("stLoginId").value.trim();
@@ -1995,9 +2264,9 @@
 
       if (editId) {
         const s = cloudData.students.find(x => x.id === editId);
-        if (s) Object.assign(s, { name, phone, className, feeAmount, loginId, password, feeStatus, remark });
+        if (s) Object.assign(s, { name, address, phone, fatherPhone, className, feeAmount, loginId, password, feeStatus, remark });
       } else {
-        cloudData.students.push({ id: "s" + Date.now(), name, phone, className, feeAmount, loginId, password, feeStatus, remark, attendance: 100, presentToday: true });
+        cloudData.students.push({ id: "s" + Date.now(), name, address, phone, fatherPhone, className, feeAmount, loginId, password, feeStatus, remark, attendance: 100, presentToday: true, blocked: false, photo: "" });
       }
       saveCloudData(); closeModal(); renderHome(); renderRecords(); renderChat();
     };
