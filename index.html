@@ -265,6 +265,29 @@
       gap: 4px;
     }
 
+    .btn-wa {
+      border: none;
+      background: #16a34a;
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-wa-amber {
+      background: #d97706;
+    }
+
+    .btn-wa-blue {
+      background: #0284c7;
+    }
+
     .btn-edit {
       border: none;
       background: rgba(14, 165, 233, 0.16);
@@ -430,6 +453,15 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .wa-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
     }
 
     .action-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
@@ -693,8 +725,8 @@
     const db = getDatabase(app);
     const dataRef = ref(db, "javedClassesData");
 
-    const LOCAL_KEY = "javed_classes_session_v16";
-    const CACHE_KEY = "javed_classes_cache_v16";
+    const LOCAL_KEY = "javed_classes_session_v17";
+    const CACHE_KEY = "javed_classes_cache_v17";
     const VIDEO_STORE_KEY = "javed_classes_local_videos_v2";
     const AI_KEY_STORAGE = "javed_classes_gemini_key";
 
@@ -705,7 +737,7 @@
       students: [],
       lectures: [],
       notices: [
-        { id: "n1", title: "Welcome to Javed Sir's Classes", body: "Check your Class Homework, Results, and Updates right here.", date: "Dec 30, 2026" }
+        { id: "n1", title: "Welcome to Javed Sir's Classes", body: "Check your Class Homework, Results, and Updates right here.", date: "Jan 1, 2027" }
       ],
       homework: [],
       results: [],
@@ -814,6 +846,56 @@
         }
       }
     });
+
+    // 1-CLICK WHATSAPP HELPERS
+    function cleanPhone(phone) {
+      let digits = String(phone || "").replace(/\D/g, "");
+      if (digits.length === 10) digits = "91" + digits;
+      return digits;
+    }
+
+    function openWhatsApp(phone, message) {
+      const num = cleanPhone(phone);
+      const encoded = encodeURIComponent(message);
+      const url = num ? `https://wa.me/${num}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+      window.open(url, "_blank");
+    }
+
+    window.sendWA = function (id, type) {
+      const s = cloudData.students.find(x => x.id === id);
+      if (!s) return;
+      const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      let msg = "";
+
+      if (type === "fees") {
+        msg = s.feeStatus === "Paid"
+          ? `Hello ${s.name},\n\nThank you! Your monthly coaching fee of ₹${s.feeAmount} for ${s.className} is marked as PAID.\n\n– Javed Sir's Classes`
+          : `Hello ${s.name} / Parent,\n\nGentle reminder from Javed Sir's Classes:\nMonthly coaching fee of ₹${s.feeAmount} for ${s.className} is currently DUE. Please clear it at the earliest.\n\nThank you,\nJaved Sir's Classes`;
+      } else if (type === "absent") {
+        msg = `Hello ${s.name} / Parent,\n\nThis is to inform you that *${s.name}* (${s.className}) was marked *ABSENT* today (${today}) at Javed Sir's Classes.\n\nPlease let us know if everything is alright.\n\n– Javed Sir's Classes`;
+      } else if (type === "report") {
+        msg = `📊 *Progress Report – Javed Sir's Classes*\nDate: ${today}\n\n• *Student:* ${s.name}\n• *Class:* ${s.className}\n• *Attendance:* ${s.attendance}% (${s.presentToday ? "Present today" : "Absent today"})\n• *Fee Status:* ${s.feeStatus} (₹${s.feeAmount}/month)\n• *Remark:* ${s.remark || "Good progress."}\n\n– Javed Sir`;
+      }
+
+      if (!s.phone) {
+        if (confirm(`${s.name} ka WhatsApp number saved nahi hai.\nOK dabayein WhatsApp par contact khud choose karne ke liye (ya Cancel karke Edit mein number save karein).`)) {
+          openWhatsApp("", msg);
+        }
+        return;
+      }
+      openWhatsApp(s.phone, msg);
+    };
+
+    window.sendResultWA = function (resId) {
+      const r = cloudData.results.find(x => x.id === resId);
+      if (!r) return;
+      const st = cloudData.students.find(
+        s => (s.name || "").trim().toLowerCase() === (r.studentName || "").trim().toLowerCase() &&
+             (s.className || "").toLowerCase() === (r.className || "").toLowerCase()
+      );
+      const msg = `🏆 *Test Result – Javed Sir's Classes*\n\n• *Student:* ${r.studentName}\n• *Class:* ${r.className}\n• *Exam:* ${r.exam}\n• *Subject:* ${r.subject}\n• *Marks / Grade:* ${r.marks}\n\nKeep up the great work!\n– Javed Sir`;
+      openWhatsApp(st ? st.phone : "", msg);
+    };
 
     function applyTheme() {
       document.documentElement.setAttribute("data-theme", localPrefs.theme);
@@ -974,7 +1056,7 @@
       alert(`Admin login updated!\nNew ID: ${newId}`);
     };
 
-    // BUILT-IN AI ASSISTANT (Admin only — API key stored locally)
+    // BUILT-IN AI ASSISTANT
     window.openAIModal = function () {
       const savedKey = localStorage.getItem(AI_KEY_STORAGE) || "";
       document.getElementById("modalContent").innerHTML = `
@@ -1115,7 +1197,7 @@
           <div class="hero-banner">
             <div>
               <h2>Welcome, Javed Sir 👋</h2>
-              <p>Notices, Homework Files &amp; Results (Class 5–12), Fees &amp; AI.</p>
+              <p>1-Click WhatsApp Alerts, HW Files &amp; Results (Class 5–12).</p>
             </div>
             <div style="font-size:36px;">🎓</div>
           </div>
@@ -1345,7 +1427,12 @@
                     <div><strong style="font-size:14px;">${r.studentName}</strong><div style="font-size:11.5px; color:var(--text-muted);">${r.exam} • ${r.subject}</div></div>
                     <span class="badge badge-green">${r.marks}</span>
                   </div>
-                  ${isAdmin ? `<div style="margin-top:8px;"><button type="button" class="btn-danger" onclick="deleteResult('${r.id}')">🗑 Delete</button></div>` : ""}
+                  ${isAdmin ? `
+                    <div class="action-row">
+                      <button type="button" class="btn-wa" onclick="sendResultWA('${r.id}')">💬 Send Result</button>
+                      <button type="button" class="btn-danger" onclick="deleteResult('${r.id}')">🗑 Delete</button>
+                    </div>
+                  ` : ""}
                 </div>
               `).join(""));
 
@@ -1372,7 +1459,7 @@
         <h3 style="margin-bottom:14px;">Add Homework (${studyClass})</h3>
         <div class="field"><label>Subject *</label><input id="hwSub" placeholder="e.g. Computer / Maths / Science" /></div>
         <div class="field"><label>Homework Details *</label><textarea id="hwDet" rows="3" placeholder="Write instructions or paste a Google Drive link..."></textarea></div>
-        <div class="field"><label>Due Date</label><input id="hwDue" placeholder="e.g. 2 Jan 2027" /></div>
+        <div class="field"><label>Due Date</label><input id="hwDue" placeholder="e.g. 5 Jan 2027" /></div>
         <div class="field">
           <label>Attach File (PDF, DOCX, Excel, PPT, Image)</label>
           <input type="file" id="hwFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,image/*" />
@@ -1514,7 +1601,7 @@
           </div>
         `;
         if (listToShow.length === 0) {
-          el.innerHTML = header + `<div class="empty-state"><h3>No Matching Students</h3><p>Add students with ID & Password from the button above.</p></div>`;
+          el.innerHTML = header + `<div class="empty-state"><h3>No Matching Students</h3><p>Add students with ID, Password &amp; WhatsApp number above.</p></div>`;
           return;
         }
         el.innerHTML = header + listToShow.map(s => {
@@ -1522,7 +1609,11 @@
           return `
             <div class="card">
               <div class="row">
-                <div><strong>${s.name}</strong><div style="font-size:11.5px; color:var(--text-muted);">${s.className} • Att: ${s.attendance}% • ₹${s.feeAmount}</div></div>
+                <div>
+                  <strong>${s.name}</strong>
+                  <div style="font-size:11.5px; color:var(--text-muted);">${s.className} • Att: ${s.attendance}% • ₹${s.feeAmount}</div>
+                  <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">📱 ${s.phone || 'No WhatsApp number'}</div>
+                </div>
                 <span class="badge ${s.feeStatus === 'Paid' ? 'badge-green' : 'badge-rose'}">${s.feeStatus}</span>
               </div>
               <div class="cred-box">
@@ -1534,6 +1625,11 @@
                 <button type="button" class="btn-soft" onclick="toggleFee('${s.id}')">${s.feeStatus === 'Paid' ? 'Mark Due' : 'Mark Paid'}</button>
                 <button type="button" class="btn-edit" onclick="openStudentModal('${s.id}')">✏️ Edit</button>
                 <button type="button" class="btn-danger" onclick="deleteStudent('${s.id}')">🗑 Delete</button>
+              </div>
+              <div class="wa-row">
+                <button type="button" class="btn-wa" onclick="sendWA('${s.id}', 'fees')">💬 Fees</button>
+                <button type="button" class="btn-wa btn-wa-amber" onclick="sendWA('${s.id}', 'absent')">💬 Absent</button>
+                <button type="button" class="btn-wa btn-wa-blue" onclick="sendWA('${s.id}', 'report')">💬 Report</button>
               </div>
             </div>
           `;
@@ -1572,6 +1668,7 @@
       document.getElementById("modalContent").innerHTML = `
         <h3 style="margin-bottom:14px;">${st ? 'Edit Student' : 'Add New Student'}</h3>
         <div class="field"><label>Full Name *</label><input id="stName" value="${st ? st.name : ''}" /></div>
+        <div class="field"><label>WhatsApp Number (10 digits)</label><input id="stPhone" type="tel" value="${st ? (st.phone || '') : ''}" placeholder="e.g. 9876543210" /></div>
         <div class="two-col">
           <div class="field"><label>Class</label>
             <select id="stClass">
@@ -1593,6 +1690,7 @@
 
     window.saveStudent = function (editId) {
       const name = document.getElementById("stName").value.trim();
+      const phone = document.getElementById("stPhone").value.trim();
       const className = document.getElementById("stClass").value;
       const feeAmount = Number(document.getElementById("stFee").value) || 0;
       const loginId = document.getElementById("stLoginId").value.trim();
@@ -1606,9 +1704,9 @@
       }
       if (editId) {
         const s = cloudData.students.find(x => x.id === editId);
-        if (s) Object.assign(s, { name, className, feeAmount, loginId, password, feeStatus, remark });
+        if (s) Object.assign(s, { name, phone, className, feeAmount, loginId, password, feeStatus, remark });
       } else {
-        cloudData.students.push({ id: "s" + Date.now(), name, className, feeAmount, loginId, password, feeStatus, remark, attendance: 100, presentToday: true });
+        cloudData.students.push({ id: "s" + Date.now(), name, phone, className, feeAmount, loginId, password, feeStatus, remark, attendance: 100, presentToday: true });
       }
       saveCloudData(); closeModal(); renderHome(); renderRecords(); renderChat();
     };
