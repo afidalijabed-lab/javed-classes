@@ -177,6 +177,11 @@
       box-shadow: var(--shadow);
     }
 
+    .login-card.admin-mode {
+      border: 2px solid #4f46e5;
+      background: linear-gradient(180deg, var(--bg-card), var(--bg-soft));
+    }
+
     .login-hero { text-align: center; margin-bottom: 18px; }
 
     .role-tabs {
@@ -189,14 +194,18 @@
       margin-bottom: 16px;
     }
 
+    .role-tabs.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
     .role-tab {
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 10px;
+      padding: 9px 6px;
       border-radius: 10px;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
     }
 
@@ -280,13 +289,8 @@
       gap: 4px;
     }
 
-    .btn-wa-amber {
-      background: #d97706;
-    }
-
-    .btn-wa-blue {
-      background: #0284c7;
-    }
+    .btn-wa-amber { background: #d97706; }
+    .btn-wa-blue { background: #0284c7; }
 
     .btn-edit {
       border: none;
@@ -311,6 +315,18 @@
       cursor: pointer;
     }
 
+    .link-subtle {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      background: none;
+      border: none;
+      text-decoration: underline;
+    }
+
     .hero-banner {
       background: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899);
       color: #fff;
@@ -322,6 +338,10 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+    }
+
+    .hero-banner.teacher-hero {
+      background: linear-gradient(135deg, #0d9488, #0284c7);
     }
 
     .hero-banner h2 { font-size: 19px; font-weight: 900; }
@@ -485,6 +505,7 @@
     .badge-rose { background: rgba(244, 63, 94, 0.16); color: #e11d48; }
     .badge-indigo { background: rgba(79, 70, 229, 0.16); color: #4f46e5; }
     .badge-amber { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+    .badge-teal { background: rgba(13, 148, 136, 0.16); color: #0d9488; }
 
     .chat-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
     .chat-pill {
@@ -527,6 +548,24 @@
       background: var(--bg-card);
       color: var(--text-main);
       outline: none;
+    }
+
+    .class-check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .class-check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
     }
 
     .ai-fab {
@@ -617,7 +656,7 @@
   <div class="app-shell">
     <div class="content-layer">
 
-      <!-- LOGIN VIEW -->
+      <!-- PUBLIC LOGIN PAGE (Students & Teachers ONLY) -->
       <div id="loginView" class="login-wrap">
         <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
           <button type="button" class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" id="loginThemeBtn">🌙</button>
@@ -628,23 +667,56 @@
           </div>
 
           <div class="role-tabs">
-            <button type="button" class="role-tab active" id="tabAdmin" onclick="selectRole('admin')">Admin Login</button>
-            <button type="button" class="role-tab" id="tabStudent" onclick="selectRole('student')">Student Login</button>
+            <button type="button" class="role-tab active" id="tabStudent" onclick="selectPublicRole('student')">Student Login</button>
+            <button type="button" class="role-tab" id="tabTeacher" onclick="selectPublicRole('teacher')">Teacher Login</button>
           </div>
 
           <div class="field">
-            <label id="loginUserLabel">Admin Login ID</label>
-            <input type="text" id="loginUser" placeholder="Enter Admin ID" autocomplete="off" />
+            <label id="loginUserLabel">Student Login ID</label>
+            <input type="text" id="loginUser" placeholder="Enter Student ID" autocomplete="off" />
           </div>
           <div class="field">
             <label>Password</label>
             <div class="pass-wrap">
               <input type="password" id="loginPass" placeholder="Enter Password" autocomplete="new-password" />
-              <button type="button" class="pass-toggle" id="loginPassToggle" onclick="toggleLoginPass()" title="Show / Hide Password">👁</button>
+              <button type="button" class="pass-toggle" id="loginPassToggle" onclick="toggleFieldPass('loginPass', this)" title="Show / Hide Password">👁</button>
             </div>
           </div>
-          <button type="button" class="btn-primary" onclick="doLogin()">Sign In</button>
+          <button type="button" class="btn-primary" onclick="doPublicLogin()">Sign In</button>
           <p id="loginErr" style="color:#e11d48; font-size:12px; text-align:center; margin-top:10px; font-weight:700;"></p>
+
+          <div style="text-align:center;">
+            <button type="button" class="link-subtle" onclick="openAdminLoginPage()">🔐 Admin Portal Login</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEDICATED SEPARATE ADMIN LOGIN PAGE -->
+      <div id="adminLoginView" class="login-wrap" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <button type="button" class="btn-soft" onclick="closeAdminLoginPage()">← Back</button>
+          <button type="button" class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">🌙</button>
+        </div>
+        <div class="login-card admin-mode">
+          <div class="login-hero">
+            <div class="brand-logo" style="margin:0 auto 10px; width:58px; height:58px; font-size:24px; background:linear-gradient(135deg,#1e1b4b,#4f46e5);">🔐</div>
+            <h2 style="font-size:18px; font-weight:900;">Admin Portal</h2>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Authorized Administrator Only</p>
+          </div>
+
+          <div class="field">
+            <label>Admin Login ID</label>
+            <input type="text" id="adminLoginUser" placeholder="Enter Admin ID" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label>Admin Password</label>
+            <div class="pass-wrap">
+              <input type="password" id="adminLoginPass" placeholder="Enter Admin Password" autocomplete="new-password" />
+              <button type="button" class="pass-toggle" onclick="toggleFieldPass('adminLoginPass', this)" title="Show / Hide Password">👁</button>
+            </div>
+          </div>
+          <button type="button" class="btn-primary" style="background:linear-gradient(135deg,#1e1b4b,#4f46e5);" onclick="doAdminLogin()">Sign In as Admin</button>
+          <p id="adminLoginErr" style="color:#e11d48; font-size:12px; text-align:center; margin-top:10px; font-weight:700;"></p>
         </div>
       </div>
 
@@ -690,13 +762,7 @@
         <!-- Floating AI Assistant Button (Admin only) -->
         <button type="button" class="ai-fab" id="aiFabBtn" onclick="openAIModal()" title="AI Assistant">🤖</button>
 
-        <nav class="bottom-nav">
-          <button type="button" class="nav-btn active" data-screen="Home" onclick="switchTab('Home', this)"><span class="ico">🏠</span><span>Home</span></button>
-          <button type="button" class="nav-btn" data-screen="Study" onclick="switchTab('Study', this)"><span class="ico">📚</span><span>Study</span></button>
-          <button type="button" class="nav-btn" data-screen="Chat" onclick="switchTab('Chat', this)"><span class="ico">💬</span><span>Chat</span></button>
-          <button type="button" class="nav-btn" data-screen="Lectures" onclick="switchTab('Lectures', this)"><span class="ico">🎬</span><span>Videos</span></button>
-          <button type="button" class="nav-btn" data-screen="Records" onclick="switchTab('Records', this)"><span class="ico">📋</span><span>Records</span></button>
-        </nav>
+        <nav class="bottom-nav" id="bottomNav"></nav>
       </div>
     </div>
   </div>
@@ -725,21 +791,24 @@
     const db = getDatabase(app);
     const dataRef = ref(db, "javedClassesData");
 
-    const LOCAL_KEY = "javed_classes_session_v17";
-    const CACHE_KEY = "javed_classes_cache_v17";
+    const LOCAL_KEY = "javed_classes_session_v18";
+    const CACHE_KEY = "javed_classes_cache_v18";
     const VIDEO_STORE_KEY = "javed_classes_local_videos_v2";
     const AI_KEY_STORAGE = "javed_classes_gemini_key";
 
+    const ALL_CLASSES = ["Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10", "Class 11", "Class 12"];
     const DEFAULT_ADMIN_AUTH = { id: "javed", pass: "javed123" };
 
     const DEFAULT_CLOUD = {
       adminAuth: { ...DEFAULT_ADMIN_AUTH },
+      teachers: [],
       students: [],
       lectures: [],
       notices: [
-        { id: "n1", title: "Welcome to Javed Sir's Classes", body: "Check your Class Homework, Results, and Updates right here.", date: "Jan 1, 2027" }
+        { id: "n1", title: "Welcome to Javed Sir's Classes", body: "Check your Class Homework, Projects, Results, and Updates right here.", date: "Jan 1, 2027" }
       ],
       homework: [],
+      projects: [],
       results: [],
       chats: {
         group: [
@@ -752,12 +821,14 @@
     let cloudData = loadCachedCloud();
     let localVideoBlobs = loadLocalVideos();
 
-    let selectedLoginRole = "admin";
+    let publicLoginRole = "student";
     let activeThread = "group";
     let recordFilter = "all";
+    let recordTab = "students"; // Admin can switch between students & teachers
     let studyClass = "Class 5";
-    let studyTab = "homework";
+    let studyTab = "homework"; // homework | projects | results
     let visiblePasswords = {};
+    let visibleTeacherPasswords = {};
     let aiHistory = [];
 
     function loadLocalPrefs() {
@@ -773,12 +844,7 @@
     function saveLocalPrefs() { localStorage.setItem(LOCAL_KEY, JSON.stringify(localPrefs)); }
 
     function loadLocalVideos() {
-      try {
-        const raw = localStorage.getItem(VIDEO_STORE_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch {
-        return {};
-      }
+      try { const raw = localStorage.getItem(VIDEO_STORE_KEY); return raw ? JSON.parse(raw) : {}; } catch { return {}; }
     }
 
     function saveLocalVideos() {
@@ -804,10 +870,12 @@
         const p = JSON.parse(raw);
         return {
           adminAuth: normalizeAdminAuth(p.adminAuth),
+          teachers: normalizeArray(p.teachers),
           students: normalizeArray(p.students),
           lectures: normalizeArray(p.lectures),
           notices: normalizeArray(p.notices),
           homework: normalizeArray(p.homework),
+          projects: normalizeArray(p.projects),
           results: normalizeArray(p.results),
           chats: p.chats && typeof p.chats === "object" ? p.chats : structuredClone(DEFAULT_CLOUD.chats)
         };
@@ -829,10 +897,12 @@
       if (val) {
         cloudData = {
           adminAuth: normalizeAdminAuth(val.adminAuth),
+          teachers: normalizeArray(val.teachers),
           students: normalizeArray(val.students),
           lectures: normalizeArray(val.lectures),
           notices: normalizeArray(val.notices),
           homework: normalizeArray(val.homework),
+          projects: normalizeArray(val.projects),
           results: normalizeArray(val.results),
           chats: val.chats && typeof val.chats === "object" ? val.chats : structuredClone(DEFAULT_CLOUD.chats)
         };
@@ -847,6 +917,19 @@
       }
     });
 
+    // Helper: Get classes allowed for current user
+    function getAllowedClasses() {
+      if (!localPrefs.session) return ALL_CLASSES;
+      if (localPrefs.session.role === "admin") return ALL_CLASSES;
+      if (localPrefs.session.role === "teacher") {
+        const t = cloudData.teachers.find(x => x.id === localPrefs.session.teacherId);
+        const list = t && Array.isArray(t.classes) && t.classes.length > 0 ? t.classes : ALL_CLASSES;
+        return list;
+      }
+      const st = cloudData.students.find(x => x.id === localPrefs.session.studentId);
+      return [st ? st.className : (localPrefs.session.className || "Class 10")];
+    }
+
     // 1-CLICK WHATSAPP HELPERS
     function cleanPhone(phone) {
       let digits = String(phone || "").replace(/\D/g, "");
@@ -857,8 +940,7 @@
     function openWhatsApp(phone, message) {
       const num = cleanPhone(phone);
       const encoded = encodeURIComponent(message);
-      const url = num ? `https://wa.me/${num}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
-      window.open(url, "_blank");
+      window.open(num ? `https://wa.me/${num}?text=${encoded}` : `https://wa.me/?text=${encoded}`, "_blank");
     }
 
     window.sendWA = function (id, type) {
@@ -866,7 +948,6 @@
       if (!s) return;
       const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
       let msg = "";
-
       if (type === "fees") {
         msg = s.feeStatus === "Paid"
           ? `Hello ${s.name},\n\nThank you! Your monthly coaching fee of ₹${s.feeAmount} for ${s.className} is marked as PAID.\n\n– Javed Sir's Classes`
@@ -874,13 +955,10 @@
       } else if (type === "absent") {
         msg = `Hello ${s.name} / Parent,\n\nThis is to inform you that *${s.name}* (${s.className}) was marked *ABSENT* today (${today}) at Javed Sir's Classes.\n\nPlease let us know if everything is alright.\n\n– Javed Sir's Classes`;
       } else if (type === "report") {
-        msg = `📊 *Progress Report – Javed Sir's Classes*\nDate: ${today}\n\n• *Student:* ${s.name}\n• *Class:* ${s.className}\n• *Attendance:* ${s.attendance}% (${s.presentToday ? "Present today" : "Absent today"})\n• *Fee Status:* ${s.feeStatus} (₹${s.feeAmount}/month)\n• *Remark:* ${s.remark || "Good progress."}\n\n– Javed Sir`;
+        msg = `📊 *Progress Report – Javed Sir's Classes*\nDate: ${today}\n\n• *Student:* ${s.name}\n• *Class:* ${s.className}\n• *Attendance:* ${s.attendance}% (${s.presentToday ? "Present today" : "Absent today"})\n• *Fee Status:* ${s.feeStatus} (₹${s.feeAmount}/month)\n• *Remark:* ${s.remark || "Good progress."}\n\n– Javed Sir's Classes`;
       }
-
       if (!s.phone) {
-        if (confirm(`${s.name} ka WhatsApp number saved nahi hai.\nOK dabayein WhatsApp par contact khud choose karne ke liye (ya Cancel karke Edit mein number save karein).`)) {
-          openWhatsApp("", msg);
-        }
+        if (confirm(`${s.name} ka WhatsApp number saved nahi hai.\nOK dabayein WhatsApp par contact khud choose karne ke liye.`)) openWhatsApp("", msg);
         return;
       }
       openWhatsApp(s.phone, msg);
@@ -893,7 +971,7 @@
         s => (s.name || "").trim().toLowerCase() === (r.studentName || "").trim().toLowerCase() &&
              (s.className || "").toLowerCase() === (r.className || "").toLowerCase()
       );
-      const msg = `🏆 *Test Result – Javed Sir's Classes*\n\n• *Student:* ${r.studentName}\n• *Class:* ${r.className}\n• *Exam:* ${r.exam}\n• *Subject:* ${r.subject}\n• *Marks / Grade:* ${r.marks}\n\nKeep up the great work!\n– Javed Sir`;
+      const msg = `🏆 *Test Result – Javed Sir's Classes*\n\n• *Student:* ${r.studentName}\n• *Class:* ${r.className}\n• *Exam:* ${r.exam}\n• *Subject:* ${r.subject}\n• *Marks / Grade:* ${r.marks}\n\nKeep up the great work!\n– Javed Sir's Classes`;
       openWhatsApp(st ? st.phone : "", msg);
     };
 
@@ -910,25 +988,19 @@
       saveLocalPrefs();
     };
 
-    window.toggleLoginPass = function () {
-      const inp = document.getElementById("loginPass");
-      const btn = document.getElementById("loginPassToggle");
-      if (inp.type === "password") { inp.type = "text"; btn.textContent = "🙈"; }
-      else { inp.type = "password"; btn.textContent = "👁"; }
-    };
-
     window.toggleFieldPass = function (inputId, btn) {
       const inp = document.getElementById(inputId);
       if (inp.type === "password") { inp.type = "text"; btn.textContent = "🙈"; }
       else { inp.type = "password"; btn.textContent = "👁"; }
     };
 
-    window.selectRole = function (role) {
-      selectedLoginRole = role;
-      document.getElementById("tabAdmin").classList.toggle("active", role === "admin");
+    // PUBLIC LOGIN (Student & Teacher)
+    window.selectPublicRole = function (role) {
+      publicLoginRole = role;
       document.getElementById("tabStudent").classList.toggle("active", role === "student");
-      document.getElementById("loginUserLabel").textContent = role === "admin" ? "Admin Login ID" : "Student Login ID";
-      document.getElementById("loginUser").placeholder = role === "admin" ? "Enter Admin ID" : "Enter Student ID";
+      document.getElementById("tabTeacher").classList.toggle("active", role === "teacher");
+      document.getElementById("loginUserLabel").textContent = role === "teacher" ? "Teacher Login ID" : "Student Login ID";
+      document.getElementById("loginUser").placeholder = role === "teacher" ? "Enter Teacher ID" : "Enter Student ID";
       document.getElementById("loginUser").value = "";
       document.getElementById("loginPass").value = "";
       document.getElementById("loginPass").type = "password";
@@ -936,26 +1008,40 @@
       document.getElementById("loginErr").textContent = "";
     };
 
-    window.doLogin = function () {
+    window.openAdminLoginPage = function () {
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("adminLoginView").style.display = "flex";
+      document.getElementById("adminLoginUser").value = "";
+      document.getElementById("adminLoginPass").value = "";
+      document.getElementById("adminLoginErr").textContent = "";
+    };
+
+    window.closeAdminLoginPage = function () {
+      document.getElementById("adminLoginView").style.display = "none";
+      document.getElementById("loginView").style.display = "flex";
+      window.location.hash = "";
+    };
+
+    window.doPublicLogin = function () {
       const user = document.getElementById("loginUser").value.trim();
       const pass = document.getElementById("loginPass").value.trim();
       const err = document.getElementById("loginErr");
       if (!user || !pass) { err.textContent = "Please enter both Login ID and Password."; return; }
 
       const activeAdmin = cloudData.adminAuth || DEFAULT_ADMIN_AUTH;
+      if (user.toLowerCase() === activeAdmin.id.toLowerCase()) {
+        err.textContent = "Admin must sign in from the dedicated Admin Portal Login.";
+        return;
+      }
 
-      if (selectedLoginRole === "admin") {
-        if (user.toLowerCase() === activeAdmin.id.toLowerCase() && pass === activeAdmin.pass) {
-          localPrefs.session = { role: "admin", name: "Javed Sir", studentId: null };
-        } else {
-          err.textContent = "Invalid Admin ID or Password. Students must use the Student Login tab.";
-          return;
-        }
+      if (publicLoginRole === "teacher") {
+        const found = cloudData.teachers.find(
+          t => (t.loginId || "").toLowerCase() === user.toLowerCase() && (t.password || "") === pass
+        );
+        if (!found) { err.textContent = "Invalid Teacher ID or Password."; return; }
+        localPrefs.session = { role: "teacher", name: found.name, teacherId: found.id, subject: found.subject };
+        studyClass = (found.classes && found.classes[0]) ? found.classes[0] : "Class 5";
       } else {
-        if (user.toLowerCase() === activeAdmin.id.toLowerCase()) {
-          err.textContent = "Admin must sign in using the Admin Login tab.";
-          return;
-        }
         const found = cloudData.students.find(
           s => (s.loginId || "").toLowerCase() === user.toLowerCase() && (s.password || "") === pass
         );
@@ -969,30 +1055,81 @@
       bootApp();
     };
 
+    window.doAdminLogin = function () {
+      const user = document.getElementById("adminLoginUser").value.trim();
+      const pass = document.getElementById("adminLoginPass").value.trim();
+      const err = document.getElementById("adminLoginErr");
+      if (!user || !pass) { err.textContent = "Please enter Admin ID and Password."; return; }
+
+      const activeAdmin = cloudData.adminAuth || DEFAULT_ADMIN_AUTH;
+      if (user.toLowerCase() === activeAdmin.id.toLowerCase() && pass === activeAdmin.pass) {
+        localPrefs.session = { role: "admin", name: "Javed Sir", studentId: null };
+        localPrefs.activeTab = "Home";
+        saveLocalPrefs();
+        window.location.hash = "";
+        bootApp();
+      } else {
+        err.textContent = "Invalid Admin ID or Password.";
+      }
+    };
+
     window.doLogout = function () {
       localPrefs.session = null;
       localPrefs.activeTab = "Home";
       saveLocalPrefs();
       document.getElementById("appView").style.display = "none";
       document.getElementById("aiFabBtn").style.display = "none";
+      document.getElementById("adminLoginView").style.display = "none";
       document.getElementById("loginView").style.display = "flex";
-      document.getElementById("loginUser").value = "";
-      document.getElementById("loginPass").value = "";
-      document.getElementById("loginPass").type = "password";
-      document.getElementById("loginPassToggle").textContent = "👁";
-      document.getElementById("loginErr").textContent = "";
+      selectPublicRole("student");
     };
+
+    function renderBottomNav() {
+      const nav = document.getElementById("bottomNav");
+      const role = localPrefs.session?.role;
+      const items = role === "admin"
+        ? [
+            { s: "Home", ico: "🏠", label: "Home" },
+            { s: "Study", ico: "📚", label: "Study" },
+            { s: "Chat", ico: "💬", label: "Chat" },
+            { s: "Lectures", ico: "🎬", label: "Videos" },
+            { s: "Records", ico: "📋", label: "Manage" }
+          ]
+        : role === "teacher"
+        ? [
+            { s: "Home", ico: "🏠", label: "Home" },
+            { s: "Study", ico: "📚", label: "Work" },
+            { s: "Records", ico: "✅", label: "Attend." },
+            { s: "Chat", ico: "💬", label: "Chat" },
+            { s: "Lectures", ico: "🎬", label: "Videos" }
+          ]
+        : [
+            { s: "Home", ico: "🏠", label: "Home" },
+            { s: "Study", ico: "📚", label: "Study" },
+            { s: "Chat", ico: "💬", label: "Chat" },
+            { s: "Lectures", ico: "🎬", label: "Videos" },
+            { s: "Records", ico: "📋", label: "Profile" }
+          ];
+
+      nav.innerHTML = items.map(it =>
+        `<button type="button" class="nav-btn" data-screen="${it.s}" onclick="switchTab('${it.s}', this)"><span class="ico">${it.ico}</span><span>${it.label}</span></button>`
+      ).join("");
+    }
 
     function bootApp() {
       if (!localPrefs.session) return;
       document.getElementById("loginView").style.display = "none";
+      document.getElementById("adminLoginView").style.display = "none";
       document.getElementById("appView").style.display = "flex";
-      const isAdmin = localPrefs.session.role === "admin";
+      const role = localPrefs.session.role;
       document.getElementById("headerRoleText").textContent =
-        isAdmin ? "Admin Portal • Live Sync" : `${localPrefs.session.name} • Live Sync`;
-      document.getElementById("adminCredsBtn").style.display = isAdmin ? "grid" : "none";
-      document.getElementById("aiFabBtn").style.display = isAdmin ? "grid" : "none";
+        role === "admin" ? "Admin Portal • Live Sync"
+        : role === "teacher" ? `Teacher: ${localPrefs.session.name}`
+        : `${localPrefs.session.name} • Live Sync`;
+      document.getElementById("adminCredsBtn").style.display = role === "admin" ? "grid" : "none";
+      document.getElementById("aiFabBtn").style.display = role === "admin" ? "grid" : "none";
 
+      renderBottomNav();
       renderHome();
       renderStudy();
       renderChat();
@@ -1018,10 +1155,7 @@
             <button type="button" class="pass-toggle" onclick="toggleFieldPass('admCurrPass', this)">👁</button>
           </div>
         </div>
-        <div class="field">
-          <label>New Admin Login ID *</label>
-          <input type="text" id="admNewId" value="${activeAdmin.id}" />
-        </div>
+        <div class="field"><label>New Admin Login ID *</label><input type="text" id="admNewId" value="${activeAdmin.id}" /></div>
         <div class="field">
           <label>New Admin Password *</label>
           <div class="pass-wrap">
@@ -1047,8 +1181,9 @@
 
       if (!currPass || !newId || !newPass) { err.textContent = "All fields are required."; return; }
       if (currPass !== activeAdmin.pass) { err.textContent = "Current password is incorrect."; return; }
-      if (cloudData.students.some(s => (s.loginId || "").toLowerCase() === newId.toLowerCase())) {
-        err.textContent = "This ID is already used by a student."; return;
+      if (cloudData.students.some(s => (s.loginId || "").toLowerCase() === newId.toLowerCase()) ||
+          cloudData.teachers.some(t => (t.loginId || "").toLowerCase() === newId.toLowerCase())) {
+        err.textContent = "This ID is already used by a student/teacher."; return;
       }
 
       cloudData.adminAuth = { id: newId, pass: newPass };
@@ -1056,7 +1191,7 @@
       alert(`Admin login updated!\nNew ID: ${newId}`);
     };
 
-    // BUILT-IN AI ASSISTANT
+    // BUILT-IN AI ASSISTANT (Admin only)
     window.openAIModal = function () {
       const savedKey = localStorage.getItem(AI_KEY_STORAGE) || "";
       document.getElementById("modalContent").innerHTML = `
@@ -1067,13 +1202,13 @@
         <div id="aiKeyBox" style="display:${savedKey ? 'none' : 'block'}; margin-bottom:10px;">
           <div class="field">
             <label>Gemini API Key (saved only on this device)</label>
-            <input type="password" id="aiApiKeyInp" value="${savedKey}" placeholder="Paste AIzaSy... key from Google AI Studio" />
+            <input type="password" id="aiApiKeyInp" value="${savedKey}" placeholder="Paste AIzaSy... key" />
           </div>
           <button type="button" class="btn-soft" onclick="saveAIKey()">Save Key</button>
         </div>
         <div id="aiChatBox" class="messages-box" style="height:230px; margin-bottom:10px;"></div>
         <div class="chat-input-row">
-          <input type="text" id="aiPromptInp" placeholder="Ask AI: e.g. Write 5 Maths MCQs for Class 10" onkeydown="if(event.key==='Enter') askAI()" />
+          <input type="text" id="aiPromptInp" placeholder="Ask AI: e.g. Write 5 Maths MCQs" onkeydown="if(event.key==='Enter') askAI()" />
           <button type="button" class="btn-primary" style="width:auto; padding:10px 14px;" onclick="askAI()">Ask</button>
         </div>
         <div style="text-align:right; margin-top:10px;">
@@ -1094,14 +1229,14 @@
       if (!key) return alert("Please enter a valid Gemini API Key.");
       localStorage.setItem(AI_KEY_STORAGE, key);
       document.getElementById("aiKeyBox").style.display = "none";
-      alert("API Key saved locally on this device!");
+      alert("API Key saved locally!");
     };
 
     function renderAIChat() {
       const box = document.getElementById("aiChatBox");
       if (!box) return;
       if (aiHistory.length === 0) {
-        box.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12px; margin-top:30px;">Ask me to draft homework, notices, MCQs, or explanations for your students!</div>`;
+        box.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12px; margin-top:30px;">Ask me to draft homework, notices, MCQs, or explanations!</div>`;
         return;
       }
       box.innerHTML = aiHistory.map(m => `
@@ -1117,10 +1252,7 @@
       const inp = document.getElementById("aiPromptInp");
       const prompt = inp.value.trim();
       const apiKey = localStorage.getItem(AI_KEY_STORAGE) || "";
-      if (!apiKey) {
-        document.getElementById("aiKeyBox").style.display = "block";
-        return alert("Please paste and save your Gemini API Key first.");
-      }
+      if (!apiKey) { document.getElementById("aiKeyBox").style.display = "block"; return alert("Save your Gemini API Key first."); }
       if (!prompt) return;
 
       aiHistory.push({ role: "user", text: prompt });
@@ -1132,15 +1264,12 @@
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `You are a helpful AI assistant inside Javed Sir's Classes coaching app (India). Reply concisely and clearly.\n\nUser: ${prompt}` }] }]
-          })
+          body: JSON.stringify({ contents: [{ parts: [{ text: `You are a helpful AI assistant inside Javed Sir's Classes coaching app (India). Reply concisely.\n\nUser: ${prompt}` }] }] })
         });
         const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "No response received.";
-        aiHistory[aiHistory.length - 1] = { role: "ai", text: reply };
-      } catch (e) {
-        aiHistory[aiHistory.length - 1] = { role: "ai", text: "Error connecting to Gemini API. Check your key & internet." };
+        aiHistory[aiHistory.length - 1] = { role: "ai", text: data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "No response." };
+      } catch {
+        aiHistory[aiHistory.length - 1] = { role: "ai", text: "Error connecting to Gemini API." };
       }
       renderAIChat();
     };
@@ -1149,15 +1278,15 @@
       localPrefs.activeTab = name;
       saveLocalPrefs();
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      const target = document.getElementById("screen" + name);
-      if (target) target.classList.add("active");
+      document.getElementById("screen" + name)?.classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       else document.querySelector(`.nav-btn[data-screen="${name}"]`)?.classList.add("active");
     };
 
-    window.openRecordsWithFilter = function (filterType) {
+    window.openRecordsWithFilter = function (filterType, tab = "students") {
       recordFilter = filterType || "all";
+      recordTab = tab;
       switchTab("Records");
       renderRecords();
     };
@@ -1165,11 +1294,12 @@
     function renderHome() {
       const box = document.getElementById("screenHome");
       if (!localPrefs.session) return;
+      const role = localPrefs.session.role;
 
       const noticeHeader = `
         <div class="section-title" style="margin-top:16px;">
           <span>📌 Notice Board (${cloudData.notices.length})</span>
-          ${localPrefs.session.role === "admin" ? `<button type="button" class="btn-soft" onclick="openNoticeModal()">+ Post Notice</button>` : ""}
+          ${role === "admin" ? `<button type="button" class="btn-soft" onclick="openNoticeModal()">+ Post Notice</button>` : ""}
         </div>
       `;
 
@@ -1182,22 +1312,22 @@
                 <span class="badge badge-amber">${n.date}</span>
               </div>
               <p style="font-size:12.5px; color:var(--text-muted); margin-top:6px; line-height:1.45;">${n.body}</p>
-              ${localPrefs.session.role === "admin" ? `<div style="margin-top:8px;"><button type="button" class="btn-danger" onclick="deleteNotice('${n.id}')">🗑 Delete Notice</button></div>` : ""}
+              ${role === "admin" ? `<div style="margin-top:8px;"><button type="button" class="btn-danger" onclick="deleteNotice('${n.id}')">🗑 Delete</button></div>` : ""}
             </div>
           `).join("");
 
-      if (localPrefs.session.role === "admin") {
+      if (role === "admin") {
         const total = cloudData.students.length;
+        const tCount = cloudData.teachers.length;
         const presentCount = cloudData.students.filter(s => s.presentToday).length;
         const attPct = total === 0 ? 0 : Math.round((presentCount / total) * 100);
-        const dueStudents = cloudData.students.filter(s => s.feeStatus === "Due");
-        const dueAmt = dueStudents.reduce((a, b) => a + (Number(b.feeAmount) || 0), 0);
+        const dueAmt = cloudData.students.filter(s => s.feeStatus === "Due").reduce((a, b) => a + (Number(b.feeAmount) || 0), 0);
 
         box.innerHTML = `
           <div class="hero-banner">
             <div>
               <h2>Welcome, Javed Sir 👋</h2>
-              <p>1-Click WhatsApp Alerts, HW Files &amp; Results (Class 5–12).</p>
+              <p>Manage Teachers, Students, Fees, Homework &amp; Projects.</p>
             </div>
             <div style="font-size:36px;">🎓</div>
           </div>
@@ -1206,54 +1336,93 @@
             <div class="stat-card grad-indigo">
               <div class="stat-label">TOTAL STUDENTS</div>
               <div class="stat-value">${total}</div>
-              <div class="stat-sub">${total === 0 ? 'Add your first student' : 'Active roster'}</div>
+              <div class="stat-sub">Today: ${attPct}% present</div>
             </div>
-            <div class="stat-card grad-emerald">
-              <div class="stat-label">TODAY'S ATTENDANCE</div>
-              <div class="stat-value">${attPct}%</div>
-              <div class="stat-sub">${presentCount}/${total} present</div>
+            <div class="stat-card grad-purple">
+              <div class="stat-label">TEACHERS</div>
+              <div class="stat-value">${tCount}</div>
+              <div class="stat-sub">Active faculty</div>
             </div>
             <div class="stat-card grad-rose">
               <div class="stat-label">FEES PENDING</div>
               <div class="stat-value">₹${dueAmt}</div>
-              <div class="stat-sub">${dueStudents.length} students due</div>
+              <div class="stat-sub">1-click WhatsApp</div>
             </div>
             <div class="stat-card grad-sky">
-              <div class="stat-label">RECORDED LECTURES</div>
-              <div class="stat-value">${cloudData.lectures.length}</div>
-              <div class="stat-sub">Saved in library</div>
+              <div class="stat-label">HOMEWORK &amp; PROJ</div>
+              <div class="stat-value">${cloudData.homework.length + cloudData.projects.length}</div>
+              <div class="stat-sub">Uploaded items</div>
             </div>
           </div>
 
           <div class="section-title">Quick Admin Actions</div>
           <div class="quick-grid">
+            <button type="button" class="quick-tile" onclick="openTeacherModal()">
+              <div class="quick-icon grad-purple">👨‍🏫</div><span>Add Teacher</span>
+            </button>
             <button type="button" class="quick-tile" onclick="openStudentModal()">
-              <div class="quick-icon grad-purple">➕</div><span>Add Student</span>
+              <div class="quick-icon grad-sky">➕</div><span>Add Student</span>
             </button>
             <button type="button" class="quick-tile" onclick="openNoticeModal()">
               <div class="quick-icon grad-amber">📌</div><span>Post Notice</span>
             </button>
             <button type="button" class="quick-tile" onclick="switchTab('Study')">
-              <div class="quick-icon grad-sky">📚</div><span>HW &amp; Results</span>
+              <div class="quick-icon grad-emerald">📚</div><span>HW &amp; Projects</span>
+            </button>
+            <button type="button" class="quick-tile" onclick="openRecordsWithFilter('due', 'students')">
+              <div class="quick-icon grad-rose">💰</div><span>Fees Due</span>
             </button>
             <button type="button" class="quick-tile" onclick="openAIModal()">
-              <div class="quick-icon grad-rose">🤖</div><span>AI Assistant</span>
+              <div class="quick-icon grad-indigo">🤖</div><span>AI Assistant</span>
             </button>
-            <button type="button" class="quick-tile" onclick="openRecordsWithFilter('absent')">
+          </div>
+          ${noticeHeader}${noticesHTML}
+        `;
+      } else if (role === "teacher") {
+        const t = cloudData.teachers.find(x => x.id === localPrefs.session.teacherId);
+        const allowed = getAllowedClasses();
+        const myStudents = cloudData.students.filter(s => allowed.includes(s.className));
+        const present = myStudents.filter(s => s.presentToday).length;
+
+        box.innerHTML = `
+          <div class="hero-banner teacher-hero">
+            <div>
+              <h2>Hello, ${localPrefs.session.name} 👋</h2>
+              <p>${t ? t.subject : 'Teacher'} • ${allowed.join(', ')}</p>
+            </div>
+            <div style="font-size:36px;">👨‍🏫</div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card grad-sky">
+              <div class="stat-label">MY STUDENTS</div>
+              <div class="stat-value">${myStudents.length}</div>
+              <div class="stat-sub">Present today: ${present}</div>
+            </div>
+            <div class="stat-card grad-emerald">
+              <div class="stat-label">ASSIGNED CLASSES</div>
+              <div class="stat-value">${allowed.length}</div>
+              <div class="stat-sub">HW, Projects &amp; Reports</div>
+            </div>
+          </div>
+
+          <div class="section-title">Teacher Quick Actions</div>
+          <div class="quick-grid">
+            <button type="button" class="quick-tile" onclick="studyTab='homework'; switchTab('Study'); renderStudy();">
+              <div class="quick-icon grad-sky">📝</div><span>Homework</span>
+            </button>
+            <button type="button" class="quick-tile" onclick="studyTab='projects'; switchTab('Study'); renderStudy();">
+              <div class="quick-icon grad-purple">🧪</div><span>Projects</span>
+            </button>
+            <button type="button" class="quick-tile" onclick="switchTab('Records')">
               <div class="quick-icon grad-emerald">✅</div><span>Attendance</span>
-            </button>
-            <button type="button" class="quick-tile" onclick="openRecordsWithFilter('due')">
-              <div class="quick-icon grad-indigo">💰</div><span>Fees Due</span>
             </button>
           </div>
           ${noticeHeader}${noticesHTML}
         `;
       } else {
         const me = cloudData.students.find(s => s.id === localPrefs.session.studentId);
-        if (!me) {
-          box.innerHTML = `<div class="empty-state"><h3>Profile Updated</h3><p>Please sign out and sign in again.</p></div>`;
-          return;
-        }
+        if (!me) { box.innerHTML = `<div class="empty-state"><h3>Profile Updated</h3><p>Please sign out and sign in again.</p></div>`; return; }
         box.innerHTML = `
           <div class="hero-banner" style="background:linear-gradient(135deg,#0284c7,#10b981);">
             <div>
@@ -1262,7 +1431,6 @@
             </div>
             <div style="font-size:36px;">📚</div>
           </div>
-
           <div class="stats-grid">
             <div class="stat-card grad-emerald">
               <div class="stat-label">MY ATTENDANCE</div>
@@ -1283,8 +1451,8 @@
     window.openNoticeModal = function () {
       document.getElementById("modalContent").innerHTML = `
         <h3 style="margin-bottom:14px;">📌 Post New Notice</h3>
-        <div class="field"><label>Notice Title *</label><input id="ntTitle" placeholder="e.g. Holiday Tomorrow / Test Schedule" /></div>
-        <div class="field"><label>Details *</label><textarea id="ntBody" rows="3" placeholder="Write the announcement for students..."></textarea></div>
+        <div class="field"><label>Notice Title *</label><input id="ntTitle" placeholder="e.g. Holiday Tomorrow" /></div>
+        <div class="field"><label>Details *</label><textarea id="ntBody" rows="3" placeholder="Write the announcement..."></textarea></div>
         <div class="row">
           <button type="button" class="btn-soft" onclick="closeModal()">Cancel</button>
           <button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveNotice()">Publish Notice</button>
@@ -1384,147 +1552,143 @@
     function renderStudy() {
       const el = document.getElementById("screenStudy");
       if (!localPrefs.session) return;
-      const classes = ["Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10", "Class 11", "Class 12"];
-      const isAdmin = localPrefs.session.role === "admin";
+      const role = localPrefs.session.role;
+      const canEdit = role === "admin" || role === "teacher";
+      const allowedClasses = getAllowedClasses();
+      if (!allowedClasses.includes(studyClass)) studyClass = allowedClasses[0];
 
-      let activeClass = studyClass;
-      if (!isAdmin) {
-        const studentMe = cloudData.students.find(s => s.id === localPrefs.session.studentId);
-        activeClass = studentMe ? studentMe.className : (localPrefs.session.className || "Class 10");
-      }
+      const hwList = cloudData.homework.filter(h => (h.className || "").toLowerCase() === studyClass.toLowerCase());
+      const projList = cloudData.projects.filter(p => (p.className || "").toLowerCase() === studyClass.toLowerCase());
+      const resList = cloudData.results.filter(r => (r.className || "").toLowerCase() === studyClass.toLowerCase());
 
-      const hwList = cloudData.homework.filter(h => (h.className || "").toLowerCase() === activeClass.toLowerCase());
-      const resList = cloudData.results.filter(r => (r.className || "").toLowerCase() === activeClass.toLowerCase());
+      const renderFileItem = (item, type) => {
+        const isImg = item.fileType && item.fileType.startsWith("image/");
+        const attachHTML = item.fileData
+          ? `${isImg ? `<img class="hw-img-preview" src="${item.fileData}" alt="${item.fileName}" onclick="previewHwImage('${(item.fileName || 'Image').replace(/'/g, '')}', '${item.fileData}')" />` : ""}
+             <div class="hw-file-box">
+               <span style="font-size:12px; font-weight:700; word-break:break-all;">${fileIcon(item.fileName)} ${item.fileName || 'Attachment'}</span>
+               <a class="btn-soft" href="${item.fileData}" download="${item.fileName || type}">⬇ Download</a>
+             </div>`
+          : "";
+        return `
+          <div class="card">
+            <div class="row">
+              <strong style="font-size:14px;">${item.subject}${item.by ? ` <span class="badge badge-teal">${item.by}</span>` : ''}</strong>
+              <span class="badge badge-indigo">${item.dueDate || item.date}</span>
+            </div>
+            <p style="font-size:13px; color:var(--text-muted); margin-top:6px; line-height:1.45; white-space:pre-wrap;">${item.details}</p>
+            ${attachHTML}
+            ${canEdit ? `<div style="margin-top:8px;"><button type="button" class="btn-danger" onclick="${type === 'homework' ? `deleteHomework('${item.id}')` : `deleteProject('${item.id}')`}">🗑 Delete</button></div>` : ""}
+          </div>
+        `;
+      };
 
       const contentHTML = studyTab === "homework"
-        ? (hwList.length === 0
-            ? `<div class="empty-state"><h3>No Homework for ${activeClass}</h3><p>${isAdmin ? 'Tap "+ Add Homework" to attach PDF, DOCX, Excel, PPT, or images.' : 'Javed Sir has not posted homework for your class yet.'}</p></div>`
-            : hwList.map(h => {
-                const isImg = h.fileType && h.fileType.startsWith("image/");
-                const attachHTML = h.fileData
-                  ? `
-                    ${isImg ? `<img class="hw-img-preview" src="${h.fileData}" alt="${h.fileName}" onclick="previewHwImage('${(h.fileName || 'Image').replace(/'/g, '')}', '${h.fileData}')" />` : ""}
-                    <div class="hw-file-box">
-                      <span style="font-size:12px; font-weight:700; word-break:break-all;">${fileIcon(h.fileName)} ${h.fileName || 'Attachment'}</span>
-                      <a class="btn-soft" href="${h.fileData}" download="${h.fileName || 'homework'}">⬇ Download</a>
-                    </div>
-                  `
-                  : "";
-                return `
-                  <div class="card">
-                    <div class="row"><strong style="font-size:14px;">${h.subject}</strong><span class="badge badge-indigo">${h.dueDate || h.date}</span></div>
-                    <p style="font-size:13px; color:var(--text-muted); margin-top:6px; line-height:1.45; white-space:pre-wrap;">${h.details}</p>
-                    ${attachHTML}
-                    ${isAdmin ? `<div style="margin-top:8px;"><button type="button" class="btn-danger" onclick="deleteHomework('${h.id}')">🗑 Delete</button></div>` : ""}
-                  </div>
-                `;
-              }).join(""))
-        : (resList.length === 0
-            ? `<div class="empty-state"><h3>No Results for ${activeClass}</h3><p>${isAdmin ? 'Tap "+ Add Result" to publish marks for this class.' : 'No test results uploaded for your class yet.'}</p></div>`
+        ? (hwList.length === 0 ? `<div class="empty-state"><h3>No Homework for ${studyClass}</h3><p>${canEdit ? 'Tap "+ Add Homework" to upload.' : 'Nothing posted yet.'}</p></div>` : hwList.map(h => renderFileItem(h, "homework")).join(""))
+        : studyTab === "projects"
+        ? (projList.length === 0 ? `<div class="empty-state"><h3>No Projects for ${studyClass}</h3><p>${canEdit ? 'Tap "+ Add Project" to upload.' : 'Nothing posted yet.'}</p></div>` : projList.map(p => renderFileItem(p, "project")).join(""))
+        : (resList.length === 0 ? `<div class="empty-state"><h3>No Reports/Results for ${studyClass}</h3><p>${canEdit ? 'Tap "+ Upload Report" to add marks.' : 'No test results yet.'}</p></div>`
             : resList.map(r => `
                 <div class="card">
                   <div class="row">
-                    <div><strong style="font-size:14px;">${r.studentName}</strong><div style="font-size:11.5px; color:var(--text-muted);">${r.exam} • ${r.subject}</div></div>
+                    <div><strong style="font-size:14px;">${r.studentName}</strong><div style="font-size:11.5px; color:var(--text-muted);">${r.exam} • ${r.subject}${r.by ? ` • by ${r.by}` : ''}</div></div>
                     <span class="badge badge-green">${r.marks}</span>
                   </div>
-                  ${isAdmin ? `
+                  ${canEdit ? `
                     <div class="action-row">
                       <button type="button" class="btn-wa" onclick="sendResultWA('${r.id}')">💬 Send Result</button>
                       <button type="button" class="btn-danger" onclick="deleteResult('${r.id}')">🗑 Delete</button>
-                    </div>
-                  ` : ""}
+                    </div>` : ""}
                 </div>
               `).join(""));
 
+      const addBtnLabel = studyTab === "homework" ? "+ Add HW" : studyTab === "projects" ? "+ Add Project" : "+ Upload Report";
+      const addFn = studyTab === "homework" ? "openHwOrProjModal('homework')" : studyTab === "projects" ? "openHwOrProjModal('project')" : "openResultModal()";
+
       el.innerHTML = `
         <div class="section-title">
-          <span>${isAdmin ? 'Homework &amp; Results' : `${activeClass} • Study`}</span>
-          ${isAdmin
-            ? `<button type="button" class="btn-primary" style="width:auto; padding:7px 12px; font-size:11.5px;" onclick="${studyTab === 'homework' ? 'openHomeworkModal()' : 'openResultModal()'}">${studyTab === 'homework' ? '+ Add Homework' : '+ Add Result'}</button>`
-            : `<span class="badge badge-indigo">${activeClass}</span>`}
+          <span>${canEdit ? 'Homework, Projects &amp; Reports' : `${studyClass} • Study`}</span>
+          ${canEdit ? `<button type="button" class="btn-primary" style="width:auto; padding:7px 11px; font-size:11px;" onclick="${addFn}">${addBtnLabel}</button>` : `<span class="badge badge-indigo">${studyClass}</span>`}
         </div>
-        ${isAdmin
-          ? `<div class="filter-chips">${classes.map(c => `<button type="button" class="filter-chip ${studyClass === c ? 'active' : ''}" onclick="setStudyClass('${c}')">${c}</button>`).join("")}</div>`
-          : ""}
-        <div class="role-tabs">
-          <button type="button" class="role-tab ${studyTab === 'homework' ? 'active' : ''}" onclick="setStudyTab('homework')">📝 Homework (${hwList.length})</button>
-          <button type="button" class="role-tab ${studyTab === 'results' ? 'active' : ''}" onclick="setStudyTab('results')">🏆 Results (${resList.length})</button>
+        ${canEdit ? `<div class="filter-chips">${allowedClasses.map(c => `<button type="button" class="filter-chip ${studyClass === c ? 'active' : ''}" onclick="setStudyClass('${c}')">${c}</button>`).join("")}</div>` : ""}
+        <div class="role-tabs three">
+          <button type="button" class="role-tab ${studyTab === 'homework' ? 'active' : ''}" onclick="setStudyTab('homework')">📝 HW (${hwList.length})</button>
+          <button type="button" class="role-tab ${studyTab === 'projects' ? 'active' : ''}" onclick="setStudyTab('projects')">🧪 Proj (${projList.length})</button>
+          <button type="button" class="role-tab ${studyTab === 'results' ? 'active' : ''}" onclick="setStudyTab('results')">🏆 Report (${resList.length})</button>
         </div>
         ${contentHTML}
       `;
     }
 
-    window.openHomeworkModal = function () {
+    window.openHwOrProjModal = function (kind) {
+      const label = kind === "project" ? "Project" : "Homework";
       document.getElementById("modalContent").innerHTML = `
-        <h3 style="margin-bottom:14px;">Add Homework (${studyClass})</h3>
-        <div class="field"><label>Subject *</label><input id="hwSub" placeholder="e.g. Computer / Maths / Science" /></div>
-        <div class="field"><label>Homework Details *</label><textarea id="hwDet" rows="3" placeholder="Write instructions or paste a Google Drive link..."></textarea></div>
-        <div class="field"><label>Due Date</label><input id="hwDue" placeholder="e.g. 5 Jan 2027" /></div>
+        <h3 style="margin-bottom:14px;">Add ${label} (${studyClass})</h3>
+        <div class="field"><label>Subject / Title *</label><input id="hwSub" placeholder="e.g. Science Model / Maths Ch-4" /></div>
+        <div class="field"><label>${label} Details *</label><textarea id="hwDet" rows="3" placeholder="Write instructions or paste a Drive link..."></textarea></div>
+        <div class="field"><label>Due Date</label><input id="hwDue" placeholder="e.g. 10 Jan 2027" /></div>
         <div class="field">
           <label>Attach File (PDF, DOCX, Excel, PPT, Image)</label>
           <input type="file" id="hwFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,image/*" />
-          <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Recommended max size: ~2 MB for direct Firebase sync.</div>
+          <div style="font-size:11px; color:var(--text-muted); margin-top:4px;">Max size: ~2.5 MB for direct Firebase sync.</div>
         </div>
-        <div class="row"><button type="button" class="btn-soft" onclick="closeModal()">Cancel</button><button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveHomework()">Save</button></div>
+        <div class="row"><button type="button" class="btn-soft" onclick="closeModal()">Cancel</button><button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveHwOrProj('${kind}')">Save ${label}</button></div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
     };
 
-    window.saveHomework = function () {
+    window.saveHwOrProj = function (kind) {
       const subject = document.getElementById("hwSub").value.trim();
       const details = document.getElementById("hwDet").value.trim();
       const dueDate = document.getElementById("hwDue").value.trim();
       const fileInp = document.getElementById("hwFile");
       const file = fileInp && fileInp.files ? fileInp.files[0] : null;
-
       if (!subject || !details) return alert("Subject and Details are required.");
 
       const finalize = (fileName, fileType, fileData) => {
-        cloudData.homework.unshift({
-          id: "h" + Date.now(),
-          className: studyClass,
-          subject,
-          details,
+        const entry = {
+          id: (kind === "project" ? "p" : "h") + Date.now(),
+          className: studyClass, subject, details,
+          by: localPrefs.session.name,
           dueDate: dueDate || "Soon",
           date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
-          fileName: fileName || "",
-          fileType: fileType || "",
-          fileData: fileData || ""
-        });
-        saveCloudData();
-        closeModal();
-        renderStudy();
+          fileName: fileName || "", fileType: fileType || "", fileData: fileData || ""
+        };
+        if (kind === "project") cloudData.projects.unshift(entry);
+        else cloudData.homework.unshift(entry);
+        saveCloudData(); closeModal(); renderStudy(); renderHome();
       };
 
       if (file) {
-        if (file.size > 2.5 * 1024 * 1024) {
-          alert("File is larger than 2.5 MB. Please compress it or paste a Google Drive link in Details.");
-          return;
-        }
+        if (file.size > 2.5 * 1024 * 1024) { alert("File is larger than 2.5 MB. Please compress it or paste a Drive link."); return; }
         const reader = new FileReader();
         reader.onload = () => finalize(file.name, file.type, reader.result);
         reader.readAsDataURL(file);
-      } else {
-        finalize("", "", "");
-      }
+      } else finalize("", "", "");
     };
 
     window.deleteHomework = function (id) {
       if (!confirm("Delete this homework?")) return;
       cloudData.homework = cloudData.homework.filter(h => h.id !== id);
-      saveCloudData(); renderStudy();
+      saveCloudData(); renderStudy(); renderHome();
+    };
+
+    window.deleteProject = function (id) {
+      if (!confirm("Delete this project?")) return;
+      cloudData.projects = cloudData.projects.filter(p => p.id !== id);
+      saveCloudData(); renderStudy(); renderHome();
     };
 
     window.openResultModal = function () {
       document.getElementById("modalContent").innerHTML = `
-        <h3 style="margin-bottom:14px;">Add Result (${studyClass})</h3>
+        <h3 style="margin-bottom:14px;">Upload Report / Result (${studyClass})</h3>
         <div class="field"><label>Student Name *</label><input id="resName" placeholder="e.g. Aarav Verma" /></div>
         <div class="two-col">
           <div class="field"><label>Subject *</label><input id="resSub" placeholder="e.g. Maths" /></div>
           <div class="field"><label>Marks / Grade *</label><input id="resMarks" placeholder="e.g. 46/50 (A+)" /></div>
         </div>
         <div class="field"><label>Exam Name</label><input id="resExam" value="Class Test" /></div>
-        <div class="row"><button type="button" class="btn-soft" onclick="closeModal()">Cancel</button><button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveResult()">Save Result</button></div>
+        <div class="row"><button type="button" class="btn-soft" onclick="closeModal()">Cancel</button><button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveResult()">Save Report</button></div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
     };
@@ -1535,7 +1699,7 @@
       const marks = document.getElementById("resMarks").value.trim();
       const exam = document.getElementById("resExam").value.trim() || "Class Test";
       if (!studentName || !subject || !marks) return alert("All fields are required.");
-      cloudData.results.unshift({ id: "r" + Date.now(), className: studyClass, studentName, subject, marks, exam });
+      cloudData.results.unshift({ id: "r" + Date.now(), className: studyClass, studentName, subject, marks, exam, by: localPrefs.session.name });
       saveCloudData(); closeModal(); renderStudy();
     };
 
@@ -1550,11 +1714,12 @@
     function renderChat() {
       if (!localPrefs.session) return;
       const threadsEl = document.getElementById("chatThreads");
-      const items = [{ id: "group", label: "All Students Group" }];
-      if (localPrefs.session.role === "admin") {
-        cloudData.students.forEach(s => items.push({ id: s.id, label: s.name }));
+      const items = [{ id: "group", label: "All Group" }];
+      if (localPrefs.session.role === "admin" || localPrefs.session.role === "teacher") {
+        const allowed = getAllowedClasses();
+        cloudData.students.filter(s => allowed.includes(s.className)).forEach(s => items.push({ id: s.id, label: s.name }));
       } else if (localPrefs.session.studentId) {
-        items.push({ id: localPrefs.session.studentId, label: "Javed Sir (Personal)" });
+        items.push({ id: localPrefs.session.studentId, label: "Teachers (Personal)" });
       }
       threadsEl.innerHTML = items.map(t => `<button type="button" class="chat-pill ${activeThread === t.id ? 'active' : ''}" onclick="setActiveThread('${t.id}')">${t.label}</button>`).join("");
       const msgs = normalizeArray(cloudData.chats[activeThread]);
@@ -1578,11 +1743,59 @@
     };
 
     window.toggleShowPass = function (id) { visiblePasswords[id] = !visiblePasswords[id]; renderRecords(); };
+    window.toggleShowTPass = function (id) { visibleTeacherPasswords[id] = !visibleTeacherPasswords[id]; renderRecords(); };
 
     function renderRecords() {
       const el = document.getElementById("screenRecords");
       if (!localPrefs.session) return;
-      if (localPrefs.session.role === "admin") {
+      const role = localPrefs.session.role;
+
+      if (role === "admin") {
+        const tabsHTML = `
+          <div class="role-tabs">
+            <button type="button" class="role-tab ${recordTab === 'students' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'students')">Students (${cloudData.students.length})</button>
+            <button type="button" class="role-tab ${recordTab === 'teachers' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'teachers')">Teachers (${cloudData.teachers.length})</button>
+          </div>
+        `;
+
+        if (recordTab === "teachers") {
+          const tHeader = `
+            ${tabsHTML}
+            <div class="section-title">
+              <span>Teachers (${cloudData.teachers.length})</span>
+              <button type="button" class="btn-primary" style="width:auto; padding:8px 14px; font-size:12px;" onclick="openTeacherModal()">+ Add Teacher</button>
+            </div>
+          `;
+          if (cloudData.teachers.length === 0) {
+            el.innerHTML = tHeader + `<div class="empty-state"><h3>No Teachers Yet</h3><p>Add teachers with their login ID, password &amp; assigned classes.</p></div>`;
+            return;
+          }
+          el.innerHTML = tHeader + cloudData.teachers.map(t => {
+            const isShown = !!visibleTeacherPasswords[t.id];
+            return `
+              <div class="card">
+                <div class="row">
+                  <div>
+                    <strong>${t.name}</strong>
+                    <div style="font-size:11.5px; color:var(--text-muted);">${t.subject || 'Faculty'} • ${(t.classes || []).join(', ')}</div>
+                  </div>
+                  <span class="badge badge-teal">Teacher</span>
+                </div>
+                <div class="cred-box">
+                  <div><div><strong>ID:</strong> ${t.loginId}</div><div><strong>Pass:</strong> ${isShown ? t.password : '••••••'}</div></div>
+                  <button type="button" class="btn-soft" onclick="toggleShowTPass('${t.id}')">${isShown ? 'Hide' : 'Show'}</button>
+                </div>
+                <div class="action-row">
+                  <button type="button" class="btn-edit" onclick="openTeacherModal('${t.id}')">✏️ Edit</button>
+                  <button type="button" class="btn-danger" onclick="deleteTeacher('${t.id}')">🗑 Delete</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+          return;
+        }
+
+        // Admin Students View
         const listToShow = recordFilter === "due"
           ? cloudData.students.filter(s => s.feeStatus === "Due")
           : recordFilter === "absent"
@@ -1590,18 +1803,19 @@
             : cloudData.students;
 
         const header = `
+          ${tabsHTML}
           <div class="section-title">
             <span>${recordFilter === 'due' ? 'Fees Due' : recordFilter === 'absent' ? 'Absent Today' : 'Students'} (${listToShow.length})</span>
             <button type="button" class="btn-primary" style="width:auto; padding:8px 14px; font-size:12px;" onclick="openStudentModal()">+ Add Student</button>
           </div>
           <div class="filter-chips">
-            <button type="button" class="filter-chip ${recordFilter === 'all' ? 'active' : ''}" onclick="openRecordsWithFilter('all')">All (${cloudData.students.length})</button>
-            <button type="button" class="filter-chip ${recordFilter === 'absent' ? 'active' : ''}" onclick="openRecordsWithFilter('absent')">Absent Today</button>
-            <button type="button" class="filter-chip ${recordFilter === 'due' ? 'active' : ''}" onclick="openRecordsWithFilter('due')">Fees Due</button>
+            <button type="button" class="filter-chip ${recordFilter === 'all' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'students')">All (${cloudData.students.length})</button>
+            <button type="button" class="filter-chip ${recordFilter === 'absent' ? 'active' : ''}" onclick="openRecordsWithFilter('absent', 'students')">Absent</button>
+            <button type="button" class="filter-chip ${recordFilter === 'due' ? 'active' : ''}" onclick="openRecordsWithFilter('due', 'students')">Fees Due</button>
           </div>
         `;
         if (listToShow.length === 0) {
-          el.innerHTML = header + `<div class="empty-state"><h3>No Matching Students</h3><p>Add students with ID, Password &amp; WhatsApp number above.</p></div>`;
+          el.innerHTML = header + `<div class="empty-state"><h3>No Matching Students</h3><p>Add students with ID, Password &amp; WhatsApp number.</p></div>`;
           return;
         }
         el.innerHTML = header + listToShow.map(s => {
@@ -1634,12 +1848,91 @@
             </div>
           `;
         }).join("");
+      } else if (role === "teacher") {
+        // Teacher Attendance Marking View (NO Fees or Admin settings)
+        const allowed = getAllowedClasses();
+        const myStudents = cloudData.students.filter(s => allowed.includes(s.className));
+        const header = `<div class="section-title"><span>Attendance Marking (${myStudents.length})</span></div>`;
+        if (myStudents.length === 0) {
+          el.innerHTML = header + `<div class="empty-state"><h3>No Students in Your Classes</h3><p>Assigned: ${allowed.join(', ')}</p></div>`;
+          return;
+        }
+        el.innerHTML = header + myStudents.map(s => `
+          <div class="card">
+            <div class="row">
+              <div>
+                <strong>${s.name}</strong>
+                <div style="font-size:11.5px; color:var(--text-muted);">${s.className} • Attendance: ${s.attendance}%</div>
+              </div>
+              <span class="badge ${s.presentToday ? 'badge-green' : 'badge-rose'}">${s.presentToday ? 'Present' : 'Absent'}</span>
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn-soft" onclick="toggleAtt('${s.id}')">${s.presentToday ? 'Mark Absent' : 'Mark Present'}</button>
+              <button type="button" class="btn-wa btn-wa-amber" onclick="sendWA('${s.id}', 'absent')">💬 Absent Msg</button>
+              <button type="button" class="btn-wa btn-wa-blue" onclick="sendWA('${s.id}', 'report')">💬 Report</button>
+            </div>
+          </div>
+        `).join("");
       } else {
         const me = cloudData.students.find(s => s.id === localPrefs.session.studentId);
         if (!me) return;
         el.innerHTML = `<div class="section-title"><span>My Academic Record</span></div><div class="card"><strong>${me.name}</strong> (${me.className})<p style="font-size:13px; margin-top:8px;"><strong>Attendance:</strong> ${me.attendance}%</p><p style="font-size:13px; margin-top:5px;"><strong>Fees:</strong> ${me.feeStatus} (₹${me.feeAmount})</p><p style="font-size:13px; margin-top:5px;"><strong>Remark:</strong> "${me.remark}"</p></div>`;
       }
     }
+
+    // TEACHER CRUD (Admin only)
+    window.openTeacherModal = function (editId = null) {
+      const t = editId ? cloudData.teachers.find(x => x.id === editId) : null;
+      const selClasses = t && Array.isArray(t.classes) ? t.classes : ["Class 8", "Class 9", "Class 10"];
+      document.getElementById("modalContent").innerHTML = `
+        <h3 style="margin-bottom:14px;">${t ? 'Edit Teacher' : 'Add New Teacher'}</h3>
+        <div class="field"><label>Teacher Name *</label><input id="tName" value="${t ? t.name : ''}" placeholder="e.g. Rahul Sir" /></div>
+        <div class="two-col">
+          <div class="field"><label>Subject *</label><input id="tSub" value="${t ? (t.subject || '') : ''}" placeholder="e.g. Maths / Science" /></div>
+          <div class="field"><label>WhatsApp Number</label><input id="tPhone" type="tel" value="${t ? (t.phone || '') : ''}" placeholder="10 digits" /></div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label>Login ID *</label><input id="tLoginId" value="${t ? (t.loginId || '') : ''}" /></div>
+          <div class="field"><label>Password *</label><input id="tPass" value="${t ? (t.password || '') : ''}" /></div>
+        </div>
+        <div class="field">
+          <label>Assign Classes *</label>
+          <div class="class-check-grid">
+            ${ALL_CLASSES.map(c => `<label class="class-check-item"><input type="checkbox" name="tCls" value="${c}" ${selClasses.includes(c) ? 'checked' : ''} style="width:auto;" /> ${c}</label>`).join("")}
+          </div>
+        </div>
+        <div class="row"><button type="button" class="btn-soft" onclick="closeModal()">Cancel</button><button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveTeacher('${editId || ''}')">Save Teacher</button></div>
+      `;
+      document.getElementById("modalBackdrop").classList.add("open");
+    };
+
+    window.saveTeacher = function (editId) {
+      const name = document.getElementById("tName").value.trim();
+      const subject = document.getElementById("tSub").value.trim();
+      const phone = document.getElementById("tPhone").value.trim();
+      const loginId = document.getElementById("tLoginId").value.trim();
+      const password = document.getElementById("tPass").value.trim();
+      const classes = Array.from(document.querySelectorAll('input[name="tCls"]:checked')).map(el => el.value);
+      if (!name || !loginId || !password) return alert("Name, Login ID & Password are required.");
+      if (classes.length === 0) return alert("Please assign at least 1 class.");
+      const activeAdmin = cloudData.adminAuth || DEFAULT_ADMIN_AUTH;
+      if (loginId.toLowerCase() === activeAdmin.id.toLowerCase()) return alert("This ID is reserved for Admin.");
+
+      if (editId) {
+        const t = cloudData.teachers.find(x => x.id === editId);
+        if (t) Object.assign(t, { name, subject, phone, loginId, password, classes });
+      } else {
+        cloudData.teachers.push({ id: "t" + Date.now(), name, subject, phone, loginId, password, classes });
+      }
+      saveCloudData(); closeModal(); renderHome(); renderRecords();
+    };
+
+    window.deleteTeacher = function (id) {
+      const t = cloudData.teachers.find(x => x.id === id);
+      if (!t || !confirm(`Delete teacher ${t.name}?`)) return;
+      cloudData.teachers = cloudData.teachers.filter(x => x.id !== id);
+      saveCloudData(); renderHome(); renderRecords();
+    };
 
     window.toggleAtt = function (id) {
       const s = cloudData.students.find(x => x.id === id);
@@ -1650,6 +1943,7 @@
     };
 
     window.toggleFee = function (id) {
+      if (localPrefs.session.role !== "admin") return;
       const s = cloudData.students.find(x => x.id === id);
       if (!s) return;
       s.feeStatus = s.feeStatus === "Paid" ? "Due" : "Paid";
@@ -1671,9 +1965,7 @@
         <div class="field"><label>WhatsApp Number (10 digits)</label><input id="stPhone" type="tel" value="${st ? (st.phone || '') : ''}" placeholder="e.g. 9876543210" /></div>
         <div class="two-col">
           <div class="field"><label>Class</label>
-            <select id="stClass">
-              ${["Class 5","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12"].map(c => `<option value="${c}" ${st && st.className === c ? 'selected' : (!st && c === 'Class 10' ? 'selected' : '')}>${c}</option>`).join("")}
-            </select>
+            <select id="stClass">${ALL_CLASSES.map(c => `<option value="${c}" ${st && st.className === c ? 'selected' : (!st && c === 'Class 10' ? 'selected' : '')}>${c}</option>`).join("")}</select>
           </div>
           <div class="field"><label>Monthly Fee (₹)</label><input id="stFee" type="number" value="${st ? st.feeAmount : 1500}" /></div>
         </div>
@@ -1699,9 +1991,8 @@
       const remark = document.getElementById("stRemark").value.trim() || "—";
       if (!name || !loginId || !password) return alert("Name, Login ID & Password are required.");
       const activeAdmin = cloudData.adminAuth || DEFAULT_ADMIN_AUTH;
-      if (loginId.toLowerCase() === activeAdmin.id.toLowerCase()) {
-        return alert("This ID is reserved for Admin. Please choose a different Student ID.");
-      }
+      if (loginId.toLowerCase() === activeAdmin.id.toLowerCase()) return alert("This ID is reserved for Admin.");
+
       if (editId) {
         const s = cloudData.students.find(x => x.id === editId);
         if (s) Object.assign(s, { name, phone, className, feeAmount, loginId, password, feeStatus, remark });
@@ -1714,7 +2005,11 @@
     window.closeModal = function () { document.getElementById("modalBackdrop").classList.remove("open"); };
 
     applyTheme();
-    if (localPrefs.session) bootApp();
+    if (localPrefs.session) {
+      bootApp();
+    } else if (window.location.hash === "#admin") {
+      openAdminLoginPage();
+    }
   </script>
 </body>
 </html>
