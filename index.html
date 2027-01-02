@@ -128,9 +128,10 @@
     .login-card.admin-mode { border: 2px solid #4f46e5; background: linear-gradient(180deg, var(--bg-card), var(--bg-soft)); }
     .login-hero { text-align: center; margin-bottom: 18px; }
 
-    .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg-soft); padding: 5px; border-radius: 14px; margin-bottom: 16px; }
-    .role-tabs.three { grid-template-columns: 1fr 1fr 1fr; }
-    .role-tab { border: none; background: transparent; color: var(--text-muted); padding: 9px 6px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg-soft); padding: 5px; border-radius: 14px; margin-bottom: 16px; }
+    .role-tabs.three { grid-template-columns: repeat(3, 1fr); }
+    .role-tabs.four { grid-template-columns: repeat(4, 1fr); }
+    .role-tab { border: none; background: transparent; color: var(--text-muted); padding: 9px 4px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer; }
     .role-tab.active { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
 
     .field { margin-bottom: 12px; }
@@ -175,7 +176,15 @@
     .hero-banner p { font-size: 12px; opacity: 0.94; margin-top: 4px; line-height: 1.4; }
 
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .stat-card { border-radius: 18px; padding: 14px; color: #fff; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12); }
+    .stat-card {
+      border-radius: 18px; padding: 14px; color: #fff;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+      border: none; text-align: left; width: 100%; font-family: inherit;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .stat-card.clickable { cursor: pointer; }
+    .stat-card.clickable:active { transform: scale(0.96); }
+
     .grad-indigo { background: linear-gradient(135deg, #4f46e5, #6366f1); }
     .grad-emerald { background: linear-gradient(135deg, #059669, #10b981); }
     .grad-rose { background: linear-gradient(135deg, #e11d48, #f43f5e); }
@@ -277,7 +286,7 @@
   <div class="app-shell">
     <div class="content-layer">
 
-      <!-- PUBLIC LOGIN PAGE (Students & Teachers ONLY) -->
+      <!-- PUBLIC LOGIN PAGE -->
       <div id="loginView" class="login-wrap">
         <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
           <button type="button" class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" id="loginThemeBtn">🌙</button>
@@ -309,7 +318,7 @@
         </div>
       </div>
 
-      <!-- DEDICATED SEPARATE ADMIN LOGIN PAGE -->
+      <!-- DEDICATED ADMIN LOGIN PAGE -->
       <div id="adminLoginView" class="login-wrap" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <button type="button" class="btn-soft" onclick="closeAdminLoginPage()">← Back</button>
@@ -407,8 +416,8 @@
     const db = getDatabase(app);
     const dataRef = ref(db, "javedClassesData");
 
-    const LOCAL_KEY = "javed_classes_session_v20";
-    const CACHE_KEY = "javed_classes_cache_v20";
+    const LOCAL_KEY = "javed_classes_session_v21";
+    const CACHE_KEY = "javed_classes_cache_v21";
     const VIDEO_STORE_KEY = "javed_classes_local_videos_v2";
     const AI_KEY_STORAGE = "javed_classes_gemini_key";
 
@@ -444,7 +453,7 @@
     let publicLoginRole = "student";
     let activeThread = "group";
     let recordFilter = "all";
-    let recordTab = "students";
+    let recordTab = "students"; // students | fees | teachers | logs
     let studyClass = "Class 5";
     let studyTab = "homework";
     let visiblePasswords = {};
@@ -605,7 +614,7 @@
       openWhatsApp(st ? (st.fatherPhone || st.phone || "") : "", msg);
     };
 
-    // PAYMENT QR SCANNER (Admin Upload/Change, Students View)
+    // PAYMENT QR SCANNER
     window.openScannerModal = function () {
       const isAdmin = localPrefs.session?.role === "admin";
       const sc = cloudData.paymentScanner || { image: "", upiId: "", note: "" };
@@ -620,10 +629,7 @@
               ${pendingScannerImage ? `<img class="qr-img" src="${pendingScannerImage}" alt="UPI QR" />` : `<div class="empty-state" style="padding:16px;"><p>No QR uploaded yet</p></div>`}
             </div>
           </div>
-          <div class="field">
-            <label>Upload / Change QR Image</label>
-            <input type="file" id="scFileInp" accept="image/*" />
-          </div>
+          <div class="field"><label>Upload / Change QR Image</label><input type="file" id="scFileInp" accept="image/*" /></div>
           <div class="field"><label>UPI ID (optional)</label><input id="scUpi" value="${sc.upiId || ''}" placeholder="e.g. javed@okaxis" /></div>
           <div class="field"><label>Note for Students</label><input id="scNote" value="${sc.note || ''}" placeholder="e.g. Scan & pay fee, share screenshot" /></div>
           <div class="row">
@@ -635,19 +641,13 @@
           </div>
         `;
         document.getElementById("scFileInp").addEventListener("change", (e) => {
-          const f = e.target.files[0];
-          if (!f) return;
-          compressImageFile(f, 520, (dataUrl) => {
-            pendingScannerImage = dataUrl;
-            document.getElementById("scPreview").innerHTML = `<img class="qr-img" src="${dataUrl}" alt="UPI QR" />`;
-          });
+          const f = e.target.files[0]; if (!f) return;
+          compressImageFile(f, 520, (dataUrl) => { pendingScannerImage = dataUrl; document.getElementById("scPreview").innerHTML = `<img class="qr-img" src="${dataUrl}" alt="UPI QR" />`; });
         });
       } else {
         document.getElementById("modalContent").innerHTML = `
           <h3 style="margin-bottom:6px; text-align:center;">📲 Pay Monthly Fee</h3>
-          ${sc.image
-            ? `<img class="qr-img" src="${sc.image}" alt="Payment QR" />`
-            : `<div class="empty-state"><p>Admin has not uploaded a payment scanner yet.</p></div>`}
+          ${sc.image ? `<img class="qr-img" src="${sc.image}" alt="Payment QR" />` : `<div class="empty-state"><p>Admin has not uploaded a payment scanner yet.</p></div>`}
           ${sc.upiId ? `<div class="cred-box" style="justify-content:center; margin-top:10px;"><strong>UPI ID:</strong>&nbsp;<span>${sc.upiId}</span></div>` : ""}
           ${sc.note ? `<p style="font-size:12px; color:var(--text-muted); text-align:center; margin-top:8px;">${sc.note}</p>` : ""}
           <div style="text-align:center; margin-top:14px;"><button type="button" class="btn-soft" onclick="closeModal()">Close</button></div>
@@ -657,37 +657,36 @@
     };
 
     window.saveScanner = function () {
-      cloudData.paymentScanner = {
-        image: pendingScannerImage || "",
-        upiId: document.getElementById("scUpi").value.trim(),
-        note: document.getElementById("scNote").value.trim()
-      };
+      cloudData.paymentScanner = { image: pendingScannerImage || "", upiId: document.getElementById("scUpi").value.trim(), note: document.getElementById("scNote").value.trim() };
       logActivity("Admin", "Admin", "Updated Payment QR Scanner");
       saveCloudData(); closeModal(); renderHome(); renderRecords();
       alert("Payment Scanner updated for all students!");
     };
+    window.removeScanner = function () { if (!confirm("Remove the payment scanner?")) return; cloudData.paymentScanner = { image: "", upiId: "", note: "" }; saveCloudData(); closeModal(); renderHome(); renderRecords(); };
 
-    window.removeScanner = function () {
-      if (!confirm("Remove the payment scanner?")) return;
-      cloudData.paymentScanner = { image: "", upiId: "", note: "" };
-      saveCloudData(); closeModal(); renderHome(); renderRecords();
-    };
-
-    // FEE PAYMENT RECORDING & MONTHLY HISTORY
-    window.openAddFeeModal = function (studentId) {
+    // ADD OR EDIT FEE PAYMENT (With duplicate-month warning)
+    window.openAddFeeModal = function (studentId, editFeeId = null) {
       const s = cloudData.students.find(x => x.id === studentId);
-      if (!s) return;
+      const existingFee = editFeeId ? normalizeArray(cloudData.feeHistory).find(f => f.id === editFeeId) : null;
+      if (!s && !existingFee) return;
+
       const now = new Date();
-      const defaultMonth = `${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
-      const defaultDate = now.toISOString().split("T")[0];
+      const defaultMonth = existingFee ? existingFee.month : `${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+      const defaultDate = existingFee && existingFee.rawDate ? existingFee.rawDate : now.toISOString().split("T")[0];
+      const defaultAmt = existingFee ? existingFee.amount : (s ? (s.feeAmount || 1500) : 1500);
+      const defaultMode = existingFee ? existingFee.mode : "Cash";
+      const defaultNote = existingFee ? (existingFee.note || "") : "";
+      const targetName = existingFee ? existingFee.studentName : s.name;
+      const targetClass = existingFee ? existingFee.className : s.className;
+
       const monthOptions = [];
       for (let y = now.getFullYear() - 1; y <= now.getFullYear() + 1; y++) {
         MONTHS.forEach(m => monthOptions.push(`${m} ${y}`));
       }
 
       document.getElementById("modalContent").innerHTML = `
-        <h3 style="margin-bottom:6px;">💵 Record Fee Payment</h3>
-        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Student: <strong>${s.name}</strong> (${s.className})</p>
+        <h3 style="margin-bottom:6px;">${existingFee ? '✏️ Edit Fee Payment' : '💵 Record Fee Payment'}</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Student: <strong>${targetName}</strong> (${targetClass})</p>
         <div class="field">
           <label>Fee Month *</label>
           <select id="feeMonth">
@@ -695,29 +694,28 @@
           </select>
         </div>
         <div class="two-col">
-          <div class="field"><label>Amount (₹) *</label><input id="feeAmt" type="number" value="${s.feeAmount || 1500}" /></div>
+          <div class="field"><label>Amount (₹) *</label><input id="feeAmt" type="number" value="${defaultAmt}" /></div>
           <div class="field"><label>Payment Date *</label><input id="feeDate" type="date" value="${defaultDate}" /></div>
         </div>
         <div class="field">
           <label>Payment Mode *</label>
           <select id="feeMode">
-            <option value="Cash">💵 Cash</option>
-            <option value="UPI / Scanner">📲 UPI / Scanner</option>
-            <option value="Bank Transfer">🏦 Bank Transfer</option>
+            <option value="Cash" ${defaultMode === 'Cash' ? 'selected' : ''}>💵 Cash</option>
+            <option value="UPI / Scanner" ${defaultMode === 'UPI / Scanner' ? 'selected' : ''}>📲 UPI / Scanner</option>
+            <option value="Bank Transfer" ${defaultMode === 'Bank Transfer' ? 'selected' : ''}>🏦 Bank Transfer</option>
           </select>
         </div>
-        <div class="field"><label>Note (optional)</label><input id="feeNote" placeholder="e.g. Paid to Javed Sir" /></div>
+        <div class="field"><label>Note (optional)</label><input id="feeNote" value="${defaultNote}" placeholder="e.g. Paid to Javed Sir" /></div>
         <div class="row">
           <button type="button" class="btn-soft" onclick="closeModal()">Cancel</button>
-          <button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveFeePayment('${s.id}')">Save Payment</button>
+          <button type="button" class="btn-primary" style="width:auto; padding:10px 20px;" onclick="saveFeePayment('${s ? s.id : existingFee.studentId}', '${editFeeId || ''}')">${existingFee ? 'Update Fee' : 'Save Payment'}</button>
         </div>
       `;
       document.getElementById("modalBackdrop").classList.add("open");
     };
 
-    window.saveFeePayment = function (studentId) {
+    window.saveFeePayment = function (studentId, editFeeId = "") {
       const s = cloudData.students.find(x => x.id === studentId);
-      if (!s) return;
       const month = document.getElementById("feeMonth").value;
       const amount = Number(document.getElementById("feeAmt").value) || 0;
       const rawDate = document.getElementById("feeDate").value;
@@ -727,12 +725,31 @@
 
       const fmtDate = new Date(rawDate + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
       cloudData.feeHistory = normalizeArray(cloudData.feeHistory);
-      cloudData.feeHistory.unshift({
-        id: "fee" + Date.now(), studentId: s.id, studentName: s.name, className: s.className,
-        month, amount, date: fmtDate, rawDate, mode, note
-      });
-      s.feeStatus = "Paid";
-      logActivity("Admin", "Admin", `Recorded ${mode} fee ₹${amount} for ${s.name} (${month})`);
+
+      if (editFeeId) {
+        const rec = cloudData.feeHistory.find(f => f.id === editFeeId);
+        if (!rec) return;
+        Object.assign(rec, { month, amount, date: fmtDate, rawDate, mode, note });
+        logActivity("Admin", "Admin", `Edited fee for ${rec.studentName} (${month}): ₹${amount}, ${fmtDate}, ${mode}`);
+      } else {
+        if (!s) return;
+        // Check if same month already exists for this student to prevent accidental duplicate
+        const dup = cloudData.feeHistory.find(f => f.studentId === studentId && f.month === month);
+        if (dup) {
+          const wantEdit = confirm(`${s.name} ki ${month} ki fee (₹${dup.amount}, ${dup.date}) pehle se darj hai!\n\nPurani entry ko EDIT karne ke liye OK dabayein (ya Cancel karein).`);
+          if (wantEdit) {
+            openAddFeeModal(studentId, dup.id);
+          }
+          return;
+        }
+        cloudData.feeHistory.unshift({
+          id: "fee" + Date.now(), studentId: s.id, studentName: s.name, className: s.className,
+          month, amount, date: fmtDate, rawDate, mode, note
+        });
+        s.feeStatus = "Paid";
+        logActivity("Admin", "Admin", `Recorded ${mode} fee ₹${amount} for ${s.name} (${month})`);
+      }
+
       saveCloudData(); closeModal(); renderRecords(); renderHome();
     };
 
@@ -751,7 +768,11 @@
                 <span class="badge badge-green">₹${f.amount}</span>
               </div>
               <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">📅 ${f.date} • ${f.mode}${f.note ? ` • ${f.note}` : ''}</div>
-              ${isAdmin ? `<div style="margin-top:6px;"><button type="button" class="btn-danger" style="padding:4px 9px; font-size:10.5px;" onclick="deleteFeeRecord('${f.id}', '${studentId}')">🗑 Remove</button></div>` : ""}
+              ${isAdmin ? `
+                <div style="margin-top:7px; display:flex; gap:6px;">
+                  <button type="button" class="btn-edit" style="padding:4px 9px; font-size:10.5px;" onclick="openAddFeeModal('${studentId}', '${f.id}')">✏️ Edit</button>
+                  <button type="button" class="btn-danger" style="padding:4px 9px; font-size:10.5px;" onclick="deleteFeeRecord('${f.id}', '${studentId}')">🗑 Remove</button>
+                </div>` : ""}
             </div>
           `).join("");
 
@@ -767,11 +788,12 @@
       document.getElementById("modalBackdrop").classList.add("open");
     };
 
-    window.deleteFeeRecord = function (feeId, studentId) {
+    window.deleteFeeRecord = function (feeId, studentId = null) {
       if (!confirm("Delete this fee payment record?")) return;
       cloudData.feeHistory = normalizeArray(cloudData.feeHistory).filter(f => f.id !== feeId);
       saveCloudData();
-      openFeeHistoryModal(studentId);
+      if (studentId) openFeeHistoryModal(studentId);
+      renderRecords();
       renderHome();
     };
 
@@ -1012,21 +1034,37 @@
 
         box.innerHTML = `
           <div class="hero-banner">
-            <div><h2>Welcome, Javed Sir 👋</h2><p>Fees History, Cash Entries &amp; Payment QR Scanner.</p></div>
+            <div><h2>Welcome, Javed Sir 👋</h2><p>Tap any card below to view &amp; edit details.</p></div>
             <div style="font-size:36px;">🎓</div>
           </div>
           <div class="stats-grid">
-            <div class="stat-card grad-indigo"><div class="stat-label">TOTAL STUDENTS</div><div class="stat-value">${total}</div><div class="stat-sub">Today: ${attPct}% present</div></div>
-            <div class="stat-card grad-emerald"><div class="stat-label">FEES COLLECTED</div><div class="stat-value">₹${totalCollected}</div><div class="stat-sub">${cloudData.feeHistory.length} records</div></div>
-            <div class="stat-card grad-purple"><div class="stat-label">TEACHERS</div><div class="stat-value">${cloudData.teachers.length}</div><div class="stat-sub">Active faculty</div></div>
-            <div class="stat-card grad-amber"><div class="stat-label">ACTIVITY LOGS</div><div class="stat-value">${cloudData.activityLogs.length}</div><div class="stat-sub">Changes tracked</div></div>
+            <button type="button" class="stat-card clickable grad-indigo" onclick="openRecordsWithFilter('all', 'students')">
+              <div class="stat-label">TOTAL STUDENTS ▸</div>
+              <div class="stat-value">${total}</div>
+              <div class="stat-sub">Today: ${attPct}% present</div>
+            </button>
+            <button type="button" class="stat-card clickable grad-emerald" onclick="openRecordsWithFilter('all', 'fees')">
+              <div class="stat-label">FEES COLLECTED ▸</div>
+              <div class="stat-value">₹${totalCollected}</div>
+              <div class="stat-sub">${cloudData.feeHistory.length} records (All)</div>
+            </button>
+            <button type="button" class="stat-card clickable grad-purple" onclick="openRecordsWithFilter('all', 'teachers')">
+              <div class="stat-label">TEACHERS ▸</div>
+              <div class="stat-value">${cloudData.teachers.length}</div>
+              <div class="stat-sub">Active faculty</div>
+            </button>
+            <button type="button" class="stat-card clickable grad-amber" onclick="openRecordsWithFilter('all', 'logs')">
+              <div class="stat-label">ACTIVITY LOGS ▸</div>
+              <div class="stat-value">${cloudData.activityLogs.length}</div>
+              <div class="stat-sub">Changes tracked</div>
+            </button>
           </div>
           <div class="section-title">Quick Admin Actions</div>
           <div class="quick-grid">
             <button type="button" class="quick-tile" onclick="openScannerModal()"><div class="quick-icon grad-emerald">📲</div><span>Fee Scanner</span></button>
             <button type="button" class="quick-tile" onclick="openStudentModal()"><div class="quick-icon grad-sky">➕</div><span>Add Student</span></button>
             <button type="button" class="quick-tile" onclick="openTeacherModal()"><div class="quick-icon grad-purple">👨‍🏫</div><span>Add Teacher</span></button>
-            <button type="button" class="quick-tile" onclick="openRecordsWithFilter('due', 'students')"><div class="quick-icon grad-rose">💰</div><span>Fees Due</span></button>
+            <button type="button" class="quick-tile" onclick="openRecordsWithFilter('all', 'fees')"><div class="quick-icon grad-rose">💵</div><span>All Fees</span></button>
             <button type="button" class="quick-tile" onclick="openRecordsWithFilter('all', 'logs')"><div class="quick-icon grad-amber">📋</div><span>View Logs</span></button>
             <button type="button" class="quick-tile" onclick="openAIModal()"><div class="quick-icon grad-indigo">🤖</div><span>AI Assistant</span></button>
           </div>
@@ -1039,8 +1077,8 @@
         box.innerHTML = `
           <div class="hero-banner teacher-hero"><div><h2>Hello, ${localPrefs.session.name} 👋</h2><p>${t ? t.subject : 'Teacher'} • ${allowed.join(', ')}</p></div>${avatarHTML(t?.photo, localPrefs.session.name, 52)}</div>
           <div class="stats-grid">
-            <div class="stat-card grad-sky"><div class="stat-label">MY STUDENTS</div><div class="stat-value">${myStudents.length}</div><div class="stat-sub">Present: ${myStudents.filter(s => s.presentToday).length}</div></div>
-            <div class="stat-card grad-emerald"><div class="stat-label">ASSIGNED CLASSES</div><div class="stat-value">${allowed.length}</div><div class="stat-sub">HW &amp; Projects</div></div>
+            <button type="button" class="stat-card clickable grad-sky" onclick="switchTab('Records')"><div class="stat-label">MY STUDENTS ▸</div><div class="stat-value">${myStudents.length}</div><div class="stat-sub">Present: ${myStudents.filter(s => s.presentToday).length}</div></button>
+            <button type="button" class="stat-card clickable grad-emerald" onclick="switchTab('Study')"><div class="stat-label">ASSIGNED CLASSES ▸</div><div class="stat-value">${allowed.length}</div><div class="stat-sub">HW &amp; Projects</div></button>
           </div>
           ${noticeHeader}${noticesHTML}
         `;
@@ -1059,8 +1097,8 @@
         box.innerHTML = `
           <div class="hero-banner" style="background:linear-gradient(135deg,#0284c7,#10b981);"><div><h2>Hello, ${me.name} 👋</h2><p>${me.className} • ID: ${me.loginId}</p></div>${avatarHTML(me.photo, me.name, 52)}</div>
           <div class="stats-grid">
-            <div class="stat-card grad-emerald"><div class="stat-label">MY ATTENDANCE</div><div class="stat-value">${me.attendance}%</div><div class="stat-sub">${me.presentToday ? "Present today" : "Absent today"}</div></div>
-            <div class="stat-card ${me.feeStatus === 'Paid' ? 'grad-indigo' : 'grad-rose'}"><div class="stat-label">MY FEE STATUS</div><div class="stat-value">${me.feeStatus}</div><div class="stat-sub">₹${me.feeAmount} monthly</div></div>
+            <button type="button" class="stat-card clickable grad-emerald" onclick="switchTab('Records')"><div class="stat-label">MY ATTENDANCE ▸</div><div class="stat-value">${me.attendance}%</div><div class="stat-sub">${me.presentToday ? "Present today" : "Absent today"}</div></button>
+            <button type="button" class="stat-card clickable ${me.feeStatus === 'Paid' ? 'grad-indigo' : 'grad-rose'}" onclick="openFeeHistoryModal('${me.id}')"><div class="stat-label">MY FEE STATUS ▸</div><div class="stat-value">${me.feeStatus}</div><div class="stat-sub">₹${me.feeAmount} monthly</div></button>
           </div>
           <div style="margin-bottom:12px;"><button type="button" class="btn-soft" style="width:100%; justify-content:center;" onclick="openFeeHistoryModal('${me.id}')">📜 View My Monthly Fee History</button></div>
           ${scannerCard}
@@ -1161,7 +1199,48 @@
       const el = document.getElementById("screenRecords"); if (!localPrefs.session) return;
       const role = localPrefs.session.role;
       if (role === "admin") {
-        const tabsHTML = `<div class="role-tabs three"><button type="button" class="role-tab ${recordTab === 'students' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'students')">Students (${cloudData.students.length})</button><button type="button" class="role-tab ${recordTab === 'teachers' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'teachers')">Teachers (${cloudData.teachers.length})</button><button type="button" class="role-tab ${recordTab === 'logs' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'logs')">📋 Logs (${cloudData.activityLogs.length})</button></div>`;
+        const tabsHTML = `
+          <div class="role-tabs four">
+            <button type="button" class="role-tab ${recordTab === 'students' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'students')">Students (${cloudData.students.length})</button>
+            <button type="button" class="role-tab ${recordTab === 'fees' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'fees')">💵 Fees (${cloudData.feeHistory.length})</button>
+            <button type="button" class="role-tab ${recordTab === 'teachers' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'teachers')">Teachers (${cloudData.teachers.length})</button>
+            <button type="button" class="role-tab ${recordTab === 'logs' ? 'active' : ''}" onclick="openRecordsWithFilter('all', 'logs')">📋 Logs (${cloudData.activityLogs.length})</button>
+          </div>
+        `;
+
+        // ALL FEES TAB (See & edit everyone's fee payments in one place)
+        if (recordTab === "fees") {
+          const allFees = normalizeArray(cloudData.feeHistory);
+          const totalAmt = allFees.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+          const fHeader = `
+            ${tabsHTML}
+            <div class="section-title">
+              <span>All Fee Payments (₹${totalAmt})</span>
+              <button type="button" class="btn-soft" onclick="openScannerModal()">📲 QR</button>
+            </div>
+          `;
+          if (allFees.length === 0) {
+            el.innerHTML = fHeader + `<div class="empty-state"><h3>No Fee Payments Yet</h3><p>Add a fee payment from any student card.</p></div>`;
+            return;
+          }
+          el.innerHTML = fHeader + allFees.map(f => `
+            <div class="card fee-card">
+              <div class="row">
+                <div>
+                  <strong>${f.studentName}</strong>
+                  <div style="font-size:11.5px; color:var(--text-muted);">${f.className} • ${f.month}</div>
+                </div>
+                <span class="badge badge-green">₹${f.amount}</span>
+              </div>
+              <div style="font-size:11.5px; color:var(--text-muted); margin-top:5px;">📅 ${f.date} • ${f.mode}${f.note ? ` • ${f.note}` : ''}</div>
+              <div class="action-row">
+                <button type="button" class="btn-edit" onclick="openAddFeeModal('${f.studentId}', '${f.id}')">✏️ Edit Fee</button>
+                <button type="button" class="btn-danger" onclick="deleteFeeRecord('${f.id}')">🗑 Delete</button>
+              </div>
+            </div>
+          `).join("");
+          return;
+        }
 
         if (recordTab === "logs") {
           const lHeader = `${tabsHTML}<div class="section-title"><span>Profile &amp; Fee Logs</span>${cloudData.activityLogs.length > 0 ? `<button type="button" class="btn-danger" onclick="clearActivityLogs()">Clear</button>` : ""}</div>`;
